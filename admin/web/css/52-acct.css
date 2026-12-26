@@ -1,0 +1,79 @@
+/* ==========================================================================
+   52-acct.css —— 账号胶囊 + 浮层（阶段 3）
+   加载顺序：50-nav.css 之后、55-ui-extras.css 之前。
+   ========================================================================== */
+
+/* ---- 胶囊：左栏底部，一眼看到「当前是哪个号 + 能不能收发」 ---- */
+.acct-pill-wrap{margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.acct-pill{transition:padding .18s ease,gap .18s ease;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-full);
+  font-size:var(--fs-sm);color:var(--fg);cursor:pointer;text-align:left;box-shadow:none;
+  transition:border-color .12s ease,background .12s ease}
+.acct-pill:hover{border-color:var(--line-hover);background:var(--panel2)}
+.acct-pill:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+.acct-pill[disabled]{opacity:.6;cursor:default}
+.acct-pill-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dim-light)}
+.acct-pill-dot.is-ok{background:var(--accent2)}
+.acct-pill-dot.is-warn{background:var(--warn)}
+.acct-pill-dot.is-bad{background:var(--bad)}
+.acct-pill-dot.is-off{background:var(--dim-light)}
+.acct-pill-name{transition:max-width .18s ease,opacity .14s ease;flex:1;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.acct-pill-state{transition:max-width .18s ease,opacity .14s ease;flex:none;max-width:70px;overflow:hidden;font-size:var(--fs-xs);font-weight:600;color:var(--dim)}
+.acct-pill-state.is-ok{color:var(--ok-fg)}
+.acct-pill-state.is-warn{color:var(--warn-fg)}
+.acct-pill-state.is-bad{color:var(--bad-fg)}
+.acct-pill-chev{flex:none;max-width:16px;overflow:hidden;font-size:var(--fs-xs);color:var(--dim-light);transition:transform .12s ease,max-width .18s ease,opacity .14s ease}
+.acct-pill[aria-expanded="true"] .acct-pill-chev{transform:rotate(180deg)}
+
+/* ---- 浮层：向上展开（bottom 锚定），不盖住胶囊自己 ---- */
+.acct-pop{position:fixed;z-index:var(--z-popover);max-width:min(320px,calc(100vw - 16px));
+  max-height:min(420px,calc(100vh - 96px));overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-md);padding:6px;display:none}
+.acct-pop.show{display:block}
+.acct-pop[hidden]{display:none}
+.acct-pop-hd{padding:6px 10px 4px;font-size:var(--fs-sm);font-weight:700;color:var(--dim);
+  letter-spacing:.08em;text-transform:uppercase}
+.acct-pop-ro{margin:4px 6px 6px;padding:8px 10px;border-radius:var(--r-md);font-size:var(--fs-sm);
+  background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-fg);line-height:1.6}
+.acct-pop-empty{padding:14px 10px;font-size:var(--fs-sm);color:var(--dim);text-align:center}
+.acct-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.acct-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-md);
+  font-size:var(--fs-sm);color:var(--fg);cursor:pointer;flex-wrap:wrap}
+.acct-row:hover{background:var(--panel2)}
+.acct-row:focus-visible{outline:2px solid var(--accent-line);outline-offset:-2px}
+.acct-row.is-cur{background:var(--accent-soft)}
+.acct-row.is-blocked{cursor:default;opacity:.85}
+.acct-row.is-blocked:hover{background:transparent}
+.acct-row-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dim-light)}
+.acct-row-dot.is-ok{background:var(--accent2)}
+.acct-row-dot.is-warn{background:var(--warn)}
+.acct-row-dot.is-bad{background:var(--bad)}
+.acct-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.acct-row-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-row-wxid{font-size:var(--fs-sm);color:var(--dim-light);font-family:var(--mono);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-row-state{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--dim)}
+.acct-row-state.is-ok{color:var(--ok-fg)}
+.acct-row-state.is-warn{color:var(--warn-fg)}
+.acct-row-state.is-bad{color:var(--bad-fg)}
+.acct-row-cur{flex:none;color:var(--accent);font-weight:700}
+/* 不能切的号：原因默认收起，点一下就地展开（不用悬停 —— 触屏没有悬停） */
+.acct-row-why{display:none;flex-basis:100%;margin:4px 0 0 16px;padding:6px 10px;
+  border-radius:var(--r-sm);background:var(--panel2);font-size:var(--fs-sm);color:var(--dim);line-height:1.6}
+.acct-row.is-expanded .acct-row-why{display:block}
+.acct-pop-ft{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px 2px;
+  border-top:1px solid var(--line)}
+.acct-pop-hint{margin-left:auto;font-size:var(--fs-sm);color:var(--dim-light)}
+
+/* 窄档（<1200px 左栏收成 64px）：胶囊只留圆点 + 名字首字 */
+@media (max-width:1199px){
+  .acct-pill{justify-content:center;padding:8px 4px;gap:0}
+  .acct-pill-name,.acct-pill-state,.acct-pill-chev{display:none}
+}
+/* 横条档（<900px）：胶囊跟导航并排，不占整行 */
+@media (max-width:899px){
+  .acct-pill-wrap{margin:0 0 0 8px;padding:0;border-top:0;flex:none}
+  .acct-pill{width:auto;padding:6px 10px}
+  .acct-pill-name{display:inline;max-width:96px}
+}

@@ -1,0 +1,79 @@
+/* split: 55-ui-extras.css | 原 style.css L1059-L1132 | 命令面板/吸顶头/回顶部 | 逐字搬运，按序加载勿调换 */
+/* ============================ Ctrl+K 命令面板 ============================
+   复用 .modal-mask / .modal：openModal() 已经带了"打开时锁背景滚动"那一套收口，
+   这里只把它挪到屏幕上方（命令面板的位置惯例）并放宽列表区。 */
+.cmdk-mask{align-items:flex-start;padding-top:12vh}
+/* ⚠️ 高度约束写在**可滚的列表**上（.cmdk 自己只裁圆角）—— 回归里有一条守卫会把
+   "max-height + overflow:hidden 又没写行高"当成像素式截断抓出来（用户见过半个字）。 */
+.cmdk{width:min(560px,100%);display:flex;flex-direction:column;overflow:hidden}
+.cmdk-hd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.cmdk-input{width:100%;min-width:0;font-size:var(--fs-base);padding:8px 12px}
+.cmdk-tip{font-size:var(--fs-sm);color:var(--dim)}
+.cmdk-list{overflow:auto;padding:6px;min-height:0;max-height:56vh}
+.cmdk-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;
+  border:1px solid transparent;border-radius:var(--r-sm);padding:8px 11px;font-size:var(--fs-sm);color:var(--fg);
+  cursor:pointer;box-shadow:none;font-weight:500}
+.cmdk-item:hover{background:var(--row-hover)}
+.cmdk-item.on{background:var(--accent-soft);border-color:var(--accent-bd)}
+.cmdk-item .cmdk-kind{margin-left:auto;font-size:var(--fs-sm);color:var(--dim);flex:none}
+.cmdk-empty{padding:16px;color:var(--dim);font-size:var(--fs-sm);text-align:center}
+@media (max-width:899px){ .cmdk-mask{padding-top:6vh} }
+
+
+/* ⚠️ --hdr-h 由 app.js 的 syncHeaderHeight() 维护（首次 / resize / ResizeObserver /
+   每次状态轮询都校准）—— 顶栏一变高它就重写，吸顶头不会钻到顶栏后面去。 */
+
+
+.stick-head.toolbar{position:sticky;top:calc(-1 * var(--main-pad-top));z-index:var(--z-sticky);
+  margin-top:0;margin-bottom:0;padding:10px 0 12px;
+  background:var(--bg);border-bottom:1px solid var(--border);border-radius:0;
+  box-shadow:none}
+/* 🔴 2026-12-05（返工）：原来这里有一条 10px 的「下沿渐隐」（底色 -> 透明）。
+   它是给半透明毛玻璃配套的：让滑进去的内容"淡出"而不是"被刀切"。
+   但底色改成不透明之后，这条渐隐带反而成了**唯一**会透出下面内容的地方
+   —— 用户说的「内容从它后面穿过去」有一半就是它。
+   ⭐ 去掉：现在是「实底 + 一条 1px 分隔线」，内容从分隔线下面干净地钻过去。
+   ⚠️ 想改回来请连 --stick-bg 一起改回半透明，别只加这条（会两头不讨好）。 */
+
+/* A4/A5/A6 四个长列表表面统一"大块头 + 吸顶压缩"：
+   · 说明行（.sub）淡出 + 收起 —— 吸顶后只留标题 + 筛选器（用户点名的一条）；
+   · 标题 16 -> 13px：吸顶时"退半步"，把注意力让回给内容；
+   · 全是一次性 transition（.18s），**没有循环动画**（项目纪律：不做呼吸灯 / 不做一直动的玩意）。
+   🔴 收起用 font-size/line-height 收到 0，**不是** max-height+overflow:hidden ——
+      那种写法会把字按像素切一半（用户见过半个字，回归里也有守卫扫它）。 */
+/* 2026-12-06 v3：标题不再缩到 13px（"滚动后变另一副样子"的来源之一）。统一 20px。 */
+.stick-head h2{font-size:var(--fs-lg)}
+.stick-head .sub{opacity:1;font-size:var(--fs-sm);line-height:1.6;margin-top:2px}
+
+/* 右下角「回顶部」：滚过一屏才由 app.js 加 .show。
+   一次性淡入 + 位移 160ms —— **不是循环动画**（项目纪律：不做呼吸灯 / 不做一直动的玩意）。
+   深浅都看得见：底 --panel、字 --fg、边 --line 全走变量（深色下 --panel 是深蓝、--fg 是浅字）。 */
+.to-top{position:fixed;right:var(--float-right);bottom:var(--float-bottom);z-index:var(--z-float);
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:var(--r-full);font-size:var(--fs-sm);font-weight:600;
+  background:var(--panel);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow-md);
+  opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.to-top.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--panel2);border-color:var(--line-hover)}
+.to-top:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){ .to-top{transition:none} }
+/* 窄屏的位置由 --float-right / --float-bottom 的媒体覆盖统一收边（00-base），这里只收内边距。 */
+@media (max-width:860px){ .to-top{padding:7px 12px} }
+
+/* ---- 表情库：拖拽导入改成「拖到页面任意位置」（2026-12-07）----
+   用户：「这个拖图片直接导入的地方 是不是可以换一个地方 不然它挤压下面表情包的位置了」。
+   原来 #stDropZone 是一条通栏横幅夹在筛选栏与表情网格之间，一直占两行高。
+   现在：默认界面零占位（#stDropZone 只作为导入进度的状态行，出现在页头副标题下面）；
+   拖着文件进本页才盖上 .st-drop-overlay（虚线 + 半透明底，pointer-events:none 不挡操作）。 */
+.st-drop-status{margin-top:4px;font-size:var(--fs-sm);color:var(--text-2);line-height:1.6}
+.st-drop-status[hidden]{display:none}
+.st-drop-overlay{position:fixed;inset:10px;z-index:var(--z-float);
+  border:2px dashed var(--accent-line);border-radius:var(--r-lg);background:var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+.st-drop-overlay[hidden]{display:none}
+.st-drop-card{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;
+  max-width:520px;padding:var(--sp-5) var(--sp-6);border-radius:var(--r-lg);
+  background:var(--surface);box-shadow:var(--shadow-md)}
+.st-drop-card b{font-size:var(--fs-md);color:var(--text)}
+.st-drop-card span{font-size:var(--fs-sm);color:var(--text-2);line-height:1.6}

@@ -1,0 +1,20 @@
+/* ==========================================================================
+   22-icons.css —— 内联 SVG 图标系统（阶段 5.3）
+   加载顺序：20-components.css 之后。
+   规格：20×20 视框 / 1.6px 描边 / currentColor（跟随文字颜色，深浅色自动适配）。
+   ⚠️ 零 CDN、零构建（项目铁律）：sprite 内联在 index.html 的 body 最前面。
+   ========================================================================== */
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.ic-sm{width:15px;height:15px;vertical-align:-2px}
+/* ⚠️ .ic-lg / .ic-xl 目前无页面使用，但 docs/设计系统规范.md:476-477 把 4 档图标尺寸
+   （.ic / .ic-sm / .ic-lg / .ic-xl）写成规范契约 —— 文档里出现的类名一律保留（审计 C-22 记着用量）。 */
+.ic-lg{width:22px;height:22px}
+.ic-xl{width:28px;height:28px}
+
+/* 导航图标：跟着 .nav-ico 的位置走，但尺寸固定（emoji 字号不一，SVG 统一）。 */
+#mainNav .nav-ico{display:inline-flex;align-items:center;justify-content:center}
+#mainNav .nav-ico .ic{width:18px;height:18px}
+
+/* 按钮里的图标：跟着按钮文字走，不撑高按钮。 */
+button .ic, .btn .ic{vertical-align:-3px}

@@ -1,0 +1,33 @@
+bot:
+  name: 小助手
+  name_aliases: [小助手]
+  groups:
+    - id: demo@chatroom
+      label: 示例群
+      sandbox: true
+behavior:
+  history_turns: 12
+ai:
+  base_url: https://example.invalid/v1
+  api_key: test-placeholder
+  model: example
+  default_city: 北京
+  stream_reply: true
+  request_timeout: 0
+  stall_timeout: 90
+weflow:
+  kind: weflow
+  base_url: http://127.0.0.1:1
+  token: ''
+  use_sse: false
+  poll_interval: 3
+sender:
+  mode: manual
+store:
+  db_path: data/bot.db
+retrieve:
+  use_vector: false
+web:
+  host: 127.0.0.1
+  port: 18787
+  stop_on_close: false

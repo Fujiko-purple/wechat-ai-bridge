@@ -1,58 +1,57 @@
-# WeChat AI Bridge · 微信接入 AI
+# WeChat AI Bridge · 微信群 AI 机器人 v3
 
-用 Python 把微信文字私聊接到支持 Chat Completions 的 AI 服务。换一个文本文件就能换人设，切换模型无需修改消息处理代码。
+在本机管理微信群消息、模型、人设、长期记忆与知识库。每个账号可指定独立的人设和群范围。Web 管理台提供模型配置、对话记录、提示词编辑、用量统计和群内玩法。
 
-**实验版** · Python 3.10+ · 仅标准库 · [MIT](LICENSE) · [隐私与安全](SECURITY.md)
+**v3 开源版**需要自行提供已获授权的兼容消息服务。示例配置使用虚构群、不可用的服务地址和手动发送模式。首次运行只用于查看管理台，不会连接真实微信。请阅读[隐私说明](SECURITY.md)。
 
-本项目使用腾讯公开的 [iLink 协议](https://github.com/Tencent/openclaw-weixin/blob/main/docs/protocol.md)。目前覆盖持有有效 Bot 凭据后的文字收发，已用模拟响应验证，尚未进行微信真机联调。暂不提供扫码绑定、群聊、图片或语音功能。
+## 从早期版本迁移
 
-## 先在本地体验
+本版使用 v3 群聊管线，旧的 iLink 私聊演示保存在[早期提交](https://github.com/Fujiko-purple/wechat-ai-bridge/tree/a00edd60cd744fe01d0676a3fda5f03fb1f18ba6)。原来的 WAB 环境变量不适用于 v3 群聊服务。
 
-~~~sh
+## 首次运行
+
+在 Windows 和 Python 3.13 下验证。新用户可按下面的步骤创建独立环境。已有旧版的用户请单独克隆，原地覆盖会混用配置和数据。
+
+~~~powershell
 git clone https://github.com/Fujiko-purple/wechat-ai-bridge.git
 cd wechat-ai-bridge
-python -m bridge
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe start.py --check
+.\.venv\Scripts\python.exe start.py
 ~~~
 
-输入一句话查看模拟回声。输入 `/reset` 清除当前会话的短期记忆，`/quit` 退出演示。默认模式不联网，不调用模型，不接触微信。模拟回声不模拟人设风格。
+打开 http://127.0.0.1:18789 。内部服务使用 18799。关闭浏览器不会停止机器人。请在启动终端按 Ctrl+C。启动脚本首次运行时从示例创建 config.yaml，后续不覆盖。
 
-## 如何处理一条消息
+## 使用自己的服务
 
-1. [微信适配器](bridge/wechat.py) 长轮询收件，只处理白名单用户的文字私聊。按用户与消息 ID 去重，忽略群聊和机器人自己的回复。
-2. [会话模块](bridge/core.py) 组合人设、该用户最近六轮对话和当前消息。主模型连续失败两次后暂停 30 秒，重试仍失败则延长冷却，最长五分钟。配置备用模型时，当次失败即可切换。
-3. 会话模块把模型回复按空行分为最多三条消息，再经[网络模块](bridge/transport.py)使用原会话的上下文令牌回复。所有分段发送成功后才记入本地历史。
+1. 在 config.yaml 的 bot.name 和 name_aliases 中设置称呼。在 bot.groups 中逐个配置已获授权的测试群 ID 和显示名。删除示例群。人设在管理台编辑，出厂模板位于 prompts/defaults/persona.md。
+2. 配置 weflow.base_url 和 token，提供具备 health、sessions、messages 和 group-members 接口的兼容服务。详见 [WeFlow 客户端](legacy_access/weflow_client.py)。Alpha 客户端也保留在 legacy_access 中。仅使用你有权使用的账号和消息。没有兼容服务时不会收到真实消息。
+3. ai.base_url 填写受信任模型的兼容 API 根地址，ai.model 和 ai.api_key 填写对应模型和凭据。网页可配置模型链。天气工具的示例城市为北京，可以修改 ai.default_city。群内玩法默认关闭，请按群开启。使用私有测试群，先验证身份匹配、上下文和模型结果，保持 sender.mode 为 manual。
+4. 验证完授权范围后再使用与环境匹配的发送适配器。项目不附带第三方微信工具、登录态、聊天数据库、媒体、表情、向量模型或私人知识库。不要与其他正在运行的机器人共用消息源、数据目录或账号。
 
-## 接入微信
+## 功能与源码
 
-准备一个**专用测试机器人**的有效 iLink Bot 令牌和获准测试的用户 ID。请通过有权使用的渠道完成绑定。本版本使用默认 iLink 服务地址，不适合要求其他接入地址的账号。不要让多个轮询程序共用同一令牌。
-
-通过终端会话或密钥管理器注入以下环境变量。程序不加载 .env 文件。
-
-| 变量 | 填写内容 |
+| 功能 | 入口 |
 | --- | --- |
-| `WAB_ILINK_TOKEN` | 专用机器人的 iLink 令牌 |
-| `WAB_ALLOW` | 允许的发送方 ID，多个用英文逗号分隔，不支持通配符 |
-| `WAB_URL` | 模型服务完整 HTTPS 地址，例如 `https://example.invalid/v1/chat/completions` |
-| `WAB_KEY` | 模型服务密钥 |
-| `WAB_MODEL` | 服务商提供的模型名 |
-| `WAB_BACKUP_URL`、`WAB_BACKUP_KEY`、`WAB_BACKUP_MODEL` | 可选，使用备用模型时三项一起填写 |
+| 进程守护、断线补拉、账号切换 | [app](app/) · [accounts](accounts/) |
+| 消息去重、限频、上下文、图片、回复分段 | [chat](chat/) · [access](access/) |
+| 多模型切换、工具调用、搜索、用量 | [llm](llm/) · [abilities](abilities/) |
+| 滚动摘要、画像、人设、表情 | [memory](memory/) · [prompts](prompts/) · [expression](expression/) |
+| 群消息池、知识库、检索与存储 | [pool](pool/) · [kb](kb/) · [retrieval](retrieval/) · [storage](storage/) |
+| 骰子、塔罗、二十一点 | [games](games/) |
+| 管理页面、后台接口 | [admin](admin/) |
 
-将[人设示例](personas/example.txt)复制到仓库外的 UTF-8 文本文件，自行定义语气、身份和回答边界。启动时传入该文件的路径。省略 `--persona` 会使用通用助手。
+## 导入与测试
 
-~~~sh
-python -m bridge --live --persona personas/example.txt
+允许使用自行导出的 JSON 数据。顶层将群 ID 映射到消息数组，行字段见 [消息池测试](pool/tests/tests_sync.py) 的 raw 函数。为每次实验选择独立的试验库。此入口取代直接打开客户端数据库的旧路径。
+
+~~~powershell
+python -m pool.sync --wxid demo --input sample.json --db demo.db --mode cold
+python -m playwright install chromium
+python run_all_tests.py -j 4
 ~~~
 
-**在线模式会实际收发微信消息，模型调用可能产生费用。** 只在获得参与者同意后启用。按 Ctrl+C 停止。更换人设后重启生效。
+可选的知识库构建需要 Node.js 22.13+。在仓库根目录运行 node tools/build_kb.mjs --skip-llm，源库默认 data/bot.db，输出 data/kb_v2.db 必须不存在。在线构建需要显式指定 WAB_KB_SETTINGS 指向仓库外的 JSON 配置文件，包含 base、key 和 model。在线阶段会向模型服务发送内容，请先核对授权范围。
 
-## 验证与贡献
-
-~~~sh
-python -B -m unittest discover -s tests -v
-~~~
-
-[测试](tests/test_bridge.py)使用虚构消息，覆盖收件、模型请求、回包、分段、去重、会话隔离和故障恢复。提交改动时请附上可离线复现的测试，用合成样例描述问题。
-
-## English
-
-A small Python bridge for WeChat iLink text DMs and Chat Completions compatible models. Run `python -m bridge` for an offline echo demo. Use `--live` only with a dedicated pre-bound bot, an explicit sender allowlist and trusted model endpoints. The adapter is tested with simulated traffic only. Each chat keeps six turns in memory. A UTF-8 file supplied via `--persona` defines the assistant's role.
+详见[迁移与验证记录](docs/MIGRATION.md)。

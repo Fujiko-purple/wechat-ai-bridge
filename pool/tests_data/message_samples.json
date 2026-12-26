@@ -1,0 +1,214 @@
+{
+  "samples": [
+    {
+      "id": "fixture0",
+      "category": "text",
+      "raw": "测试消息 0",
+      "source_type": 1,
+      "subtype": ""
+    },
+    {
+      "id": "fixture1",
+      "category": "image",
+      "raw": "<msg><img length=\"100\" /></msg>",
+      "source_type": 3,
+      "subtype": ""
+    },
+    {
+      "id": "fixture2",
+      "category": "emoji",
+      "raw": "<msg><emoji width=\"100\" /></msg>",
+      "source_type": 47,
+      "subtype": ""
+    },
+    {
+      "id": "fixture3",
+      "category": "video",
+      "raw": "<msg><videomsg playlength=\"1\"/></msg>",
+      "source_type": 43,
+      "subtype": ""
+    },
+    {
+      "id": "fixture4",
+      "category": "voice",
+      "raw": "<msg><voicemsg voicelength=\"1000\"/></msg>",
+      "source_type": 34,
+      "subtype": ""
+    },
+    {
+      "id": "fixture5",
+      "category": "system",
+      "raw": "示例成员加入群聊",
+      "source_type": 10000,
+      "subtype": ""
+    },
+    {
+      "id": "fixture6",
+      "category": "text",
+      "raw": "测试消息 1",
+      "source_type": 1,
+      "subtype": ""
+    },
+    {
+      "id": "fixture7",
+      "category": "image",
+      "raw": "<msg><img length=\"101\" /></msg>",
+      "source_type": 3,
+      "subtype": ""
+    },
+    {
+      "id": "fixture8",
+      "category": "emoji",
+      "raw": "<msg><emoji width=\"101\" /></msg>",
+      "source_type": 47,
+      "subtype": ""
+    },
+    {
+      "id": "fixture9",
+      "category": "video",
+      "raw": "<msg><videomsg playlength=\"2\"/></msg>",
+      "source_type": 43,
+      "subtype": ""
+    },
+    {
+      "id": "fixture10",
+      "category": "voice",
+      "raw": "<msg><voicemsg voicelength=\"2000\"/></msg>",
+      "source_type": 34,
+      "subtype": ""
+    },
+    {
+      "id": "fixture11",
+      "category": "system",
+      "raw": "示例成员撤回了一条消息",
+      "source_type": 10000,
+      "subtype": ""
+    },
+    {
+      "id": "fixture12",
+      "category": "text",
+      "raw": "测试消息 2",
+      "source_type": 1,
+      "subtype": ""
+    },
+    {
+      "id": "fixture13",
+      "category": "image",
+      "raw": "<msg><img length=\"102\" /></msg>",
+      "source_type": 3,
+      "subtype": ""
+    },
+    {
+      "id": "fixture14",
+      "category": "emoji",
+      "raw": "<msg><emoji width=\"102\" /></msg>",
+      "source_type": 47,
+      "subtype": ""
+    },
+    {
+      "id": "fixture15",
+      "category": "video",
+      "raw": "<msg><videomsg playlength=\"3\"/></msg>",
+      "source_type": 43,
+      "subtype": ""
+    },
+    {
+      "id": "fixture16",
+      "category": "voice",
+      "raw": "<msg><voicemsg voicelength=\"3000\"/></msg>",
+      "source_type": 34,
+      "subtype": ""
+    },
+    {
+      "id": "fixture17",
+      "category": "system",
+      "raw": "群公告更新",
+      "source_type": 10000,
+      "subtype": ""
+    },
+    {
+      "id": "fixture18",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>6</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "file"
+    },
+    {
+      "id": "fixture19",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>5</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "link"
+    },
+    {
+      "id": "fixture20",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>51</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "card"
+    },
+    {
+      "id": "fixture21",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>19</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "record"
+    },
+    {
+      "id": "fixture22",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>24</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "note"
+    },
+    {
+      "id": "fixture23",
+      "category": "appmsg",
+      "raw": "<msg><appmsg><title>甲拍了拍乙</title><des>示例</des><type>62</type><patMsg><records><record><template>甲拍了拍乙</template></record></records></patMsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": "pat"
+    },
+    {
+      "id": "fixture24",
+      "category": "quote",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>57</type><refermsg><type>1</type><displayname>示例</displayname><content>示例</content></refermsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": ""
+    },
+    {
+      "id": "fixture25",
+      "category": "quote",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>57</type><refermsg><type>49</type><displayname>示例</displayname><content>&lt;msg&gt;&lt;appmsg&gt;&lt;title&gt;样例.txt&lt;/title&gt;&lt;des&gt;示例&lt;/des&gt;&lt;type&gt;57&lt;/type&gt;&lt;/appmsg&gt;&lt;/msg&gt;</content></refermsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": ""
+    },
+    {
+      "id": "fixture26",
+      "category": "quote",
+      "raw": "<msg><appmsg><title>样例.txt</title><des>示例</des><type>57</type><refermsg><type>3</type><displayname>示例</displayname><content>&lt;msg&gt;&lt;img length=&quot;2&quot;/&gt;&lt;/msg&gt;</content></refermsg></appmsg></msg>",
+      "source_type": 49,
+      "subtype": ""
+    },
+    {
+      "id": "fixture27",
+      "category": "text",
+      "raw": "欢迎第1位成员",
+      "source_type": 1,
+      "subtype": ""
+    },
+    {
+      "id": "fixture28",
+      "category": "text",
+      "raw": "欢迎第2位成员",
+      "source_type": 1,
+      "subtype": ""
+    },
+    {
+      "id": "fixture29",
+      "category": "text",
+      "raw": "欢迎第3位成员",
+      "source_type": 1,
+      "subtype": ""
+    }
+  ]
+}

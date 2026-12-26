@@ -1,0 +1,156 @@
+
+:root{
+  color-scheme:light;
+
+  /* ---- 间距：4px 栅格（1=4 / 2=8 / 3=12 / 4=16 / 5=20 / 6=24 / 7=32 / 8=40 / 9=56）---- */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-5:20px; --sp-6:24px; --sp-7:32px; --sp-8:40px; --sp-9:56px;
+
+  /* ---- 字号：6 档（12 / 13 / 14 / 16 / 20 / 24）---- */
+  --fs-xs:12px;   /* 徽标、元信息（最小字号，禁止更小） */
+  --fs-sm:13px;   /* 次要正文、表格内容、表单说明 */
+  --fs-base:14px; /* 正文默认 */
+  --fs-md:16px;   /* 卡片标题、小节标题、弹窗标题 */
+  --fs-lg:20px;   /* 页面标题 */
+  --fs-xl:24px;   /* KPI 大数字 */
+
+  /* ---- 行高 ---- */
+  --lh-tight:1.3; --lh-normal:1.55; --lh-loose:1.8;
+
+  /* ---- 等宽字体（全站 20+ 处写 font-family:var(--mono) 但没有回退，
+     以前这个变量根本不存在 -> 那些"等宽"文本其实一直在用正文字体）---- */
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+
+  /* ---- 圆角：5 档（8 / 10 / 12 / 16 / 999）---- */
+  --r-xs:6px;    /* 小角标 */
+  --r-sm:8px;    /* 徽标、小控件 */
+  --r-md:12px;   /* 按钮、输入框、次级面 */
+  --r-lg:16px;   /* 卡片、区块、弹窗 */
+  --r-xl:24px;   /* 大卡 / 首屏块（参照面板的卡片圆角） */
+  --r-full:999px;
+
+  /* ---- 尺寸 ---- */
+  --nav-w:232px; --topbar-h:56px; --control-h:32px; --tap-min:32px;
+
+  /* ---- 阴影：3 档（参照面板是「几乎看不见」的极轻阴影）---- */
+  --shadow-sm:0 1px 2px rgba(17,20,32,.04);
+  --shadow-md:0 1px 2px rgba(17,20,32,.04),0 4px 12px -4px rgba(17,20,32,.08);
+  --shadow-lg:0 2px 6px -2px rgba(17,20,32,.06),0 16px 40px -12px rgba(17,20,32,.18);
+
+  /* ---- 中性色（参照面板取的是「无彩色」灰阶：底色 #f5f5f7 / 卡片纯白）---- */
+  --bg:#f5f5f7;
+  --surface:#ffffff;
+  --surface-2:#f2f2f5;
+  --surface-3:#e8e8ee;
+  --border:#e6e6ec;
+  --border-strong:#d6d6de;
+  --text:#18181d;
+  --text-2:#56565f;    /* 次要正文 7.3:1 */
+  --text-3:#6a6a75;    /* 三级/元信息 5.3:1（在 surface-2 上也过 AA）*/
+
+  /* ---- 品牌蓝（参照面板是 oklch(62% .195 253.8) 的高饱和蓝）---- */
+  --brand:#2563eb; --brand-hover:#1d4ed8;
+  --brand-soft:#eef3ff; --brand-text:#1d4ed8;
+  --info:#0891b2; --info-soft:#e9f7fb; --info-text:#0e6f85;
+
+  /* ================= 旧变量名 = 新令牌的别名（一个都不许删）================= */
+  --panel:var(--surface); --panel2:var(--surface-2); --panel3:var(--surface-3);
+  --line:var(--border); --line-hover:var(--border-strong);
+  --fg:var(--text); --dim:var(--text-2); --dim-light:var(--text-2);
+
+  --accent:var(--brand); --accent-hover:var(--brand-hover); --accent-soft:rgba(37,99,235,.07);
+  --accent2:#16a34a; --accent2-soft:rgba(22,163,74,.10);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.10);
+  --think:#7c3aed; --think-soft:rgba(124,58,237,.08);
+  --bad:#dc2626; --bad-soft:rgba(220,38,38,.08);
+  --shadow:var(--shadow-md);
+
+  /* ---- 组件级令牌（语义色三档：填充 / 文字 / 描边）---- */
+  --header-bg:rgba(255,255,255,.92);
+  --stick-bg:var(--surface);
+  /* 可点条目悬停底色：**唯一**来源（列表行/卡片/上下文命中都用它，见 20-components 顶部那条）
+     2026-12-06 用户：「只有上下文这里会根据我鼠标悬停变色，其他部分的知识条目都没有」。
+     原来是 3.5% 黑，几乎看不出来；改成 6% 品牌蓝，白底上能看出「这一条可以点」。 */
+  --row-hover:rgba(37,99,235,.06);
+  --btn-sec-bg:var(--surface-2);
+  --focus-bg:var(--surface);
+  --nav-active-bg:var(--brand-soft);
+  --chip-bg:#111827; --chip-fg:#ffffff;
+  --mask:rgba(17,20,32,.42);
+  --toast-bg:#18181d;
+  --switch-off:#d3d3dc; --switch-knob:#ffffff;
+  --overlay:rgba(248,250,252,.96);
+  --dot-ring:rgba(22,163,74,.20); --dot-ring-bad:rgba(220,38,38,.20);
+  --accent-fg:var(--brand-text); --accent-fg2:var(--brand-hover);
+  --accent-line:var(--brand); --accent-bg:var(--brand-soft); --accent-bd:#c3d4fb;
+
+  --ok:#16a34a;
+  --ok-fg:#0a6b2e; --ok-bg:rgba(22,163,74,.12); --ok-bd:rgba(34,197,94,.28);
+  --add-fg:#0d7835; --add-bg:rgba(22,163,74,.12);
+  --warn-fg:#985904; --warn-fg2:#92400e;
+  --warn-bg:rgba(245,158,11,.12); --warn-bd:rgba(245,158,11,.30); --warn-line:rgba(217,119,6,.30);
+  --bad-fg:#b3333b; --bad-strong:#dc2626; --bad-solid:#dc2626;   /* 实心红按钮底（白字 4.5:1）*/
+  --bad-bg:#fdeeee; --bad-bd:#efc4c7; --danger-line:rgba(179,51,59,.28);
+  --bad-tint:rgba(220,38,38,.04); --bad-tint2:rgba(220,38,38,.06);
+  --del-fg:#b3333b; --del-bg:rgba(220,38,38,.12);
+  --think-fg:#6d28d9; --think-bg:rgba(124,58,237,.10); --think-bd:rgba(124,58,237,.26);
+  --upd-fg:var(--brand-text); --upd-bg:rgba(37,99,235,.12);
+  --neutral-fg:#5b5b67; --neutral-bg:var(--surface-2); --neutral-bd:var(--border);
+
+  /* ---- 状态反馈（骨架屏 / 焦点环 / 停用透明度）---- */
+  --focus-ring:0 0 0 3px rgba(37,99,235,.16);
+  --disabled-opacity:.45;
+
+  /* ---- 浮件锚点（toast / 回顶部共用这一组，避免两块浮件互相压住）---- */
+  --float-right:24px; --float-bottom:24px;
+
+  /* ---- 层级阶梯（**数值只在这里出现**；组件里一律写 var(--z-*)）----
+     0-5     内容层（卡片角标、卡内吸顶小头）
+     20      吸顶（页面页头 / 吸顶工具条）
+     30      顶栏
+     40      悬浮控件（回顶部）
+     100     弹窗遮罩
+     110     浮层（账号下拉）—— 刻意在遮罩之上：弹窗开着时也能看到/关闭它
+     200     弹窗内再抬一层（上下文右侧面板）
+     400     通知（toast / 切号结果条）—— 刻意盖住弹窗：切号失败必须立刻看见
+     1000    全屏阻断（后端未运行遮罩）—— 最高，谁都不许穿过
+     ⚠️ 新增浮层先在这里拿号，不要在组件里写裸数字。 */
+  --z-base:0; --z-raised:5; --z-sticky:20; --z-topbar:30;
+  --z-float:40; --z-modal:100; --z-popover:110; --z-modal-hi:200;
+  --z-toast:400; --z-block:1000;
+
+  /* ---- 主按钮（实心品牌底 + 字色）：深色主题在 05-theme 里换更深的底，保证 4.5:1 ---- */
+  --btn-primary-bg:var(--brand);
+  --btn-primary-bg-hover:var(--brand-hover);
+  --on-brand:#ffffff;
+
+  /* ---- 内嵌小滚动盒（.clip-box）的默认高度 / 吸顶头避让距离 ---- */
+  --clip-h:320px; --sticky-h:96px;
+
+  /* ---- 深色日志终端（照 WorkBuddy 的终端视窗）----
+     🔴 它是**故意不跟随主题**的一块深底（浅色主题下也是深底控制台），所以这组值
+        不是"亮/暗两套"，而是一套固定的终端配色。2026-12-07（技术债 TD「内联硬编码色」）：
+        原来这些值散在 index.html 的 5 处内联 style + 25-pages-data.css 的 10 条规则里，
+        改一次配色要改两处、且深底对比度注释指不到代码 —— 现在只有这里一处。
+     ⚠️ 改动前先看对比度：深底上的次要文字用 --term-dim（7.4:1），别退回 --term-ts。 */
+  --term-bg:#090d16;      /* 终端底 */
+  --term-bg-2:#0f172a;    /* 终端标题栏 / 次级面 */
+  --term-line:#1e293b;    /* 终端里的分隔线 */
+  --term-fg:#cbd5e1;      /* 终端正文 */
+  --term-dim:#a7afbd;     /* 深底上的次要文字（7.4:1）*/
+  --term-dim-2:#94a3b8;   /* DEBUG 徽标 / 标签 */
+  --term-ts:#64748b;      /* 时间戳（最淡的一档，只用于 user-select:none 的元信息）*/
+  --term-mark-bg:rgba(250,204,21,.28); --term-mark-fg:#fde68a;
+  --lvl-info:#60a5fa; --lvl-warn:#fbbf24; --lvl-bad:#f87171; --lvl-crit:#fca5a5;
+}
+
+/* 窄屏浮件贴边：toast / 回顶部同步收进来，但两者仍保持 48px 的上下间隔 */
+@media (max-width:860px){:root{--float-right:12px;--float-bottom:12px}}
+
+/* 🔴 2026-12-06（审计 E-01）：作者样式里的 `button{display:inline-flex}`（20-components）会盖掉
+   UA 的 `[hidden]{display:none}` —— 全站 32 个 [hidden] 元素里只有 #prBackKb 仍被渲染出来：
+   上下文弹窗底部凭空空出「← 返回收录日志」（hidden=true 但 display=flex，127×35）。
+   仓库为此手写过 8 处补丁（30-prompt / 25-pages-data / 40-dashboard / 50-nav / 52-acct /
+   60-context / 90-pages-polish）；这里给一条兜底，新组件不必再各自补。
+   ⚠️ !important 是有意的：它要压住任意组件对 display 的声明。 */
+[hidden]{display:none !important}

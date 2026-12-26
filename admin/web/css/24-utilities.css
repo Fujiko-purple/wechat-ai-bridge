@@ -1,0 +1,50 @@
+/* ==========================================================================
+   24-utilities.css —— 高频内联样式的 utility class（阶段 5.1）
+   加载顺序：22-icons.css 之后。
+   为什么：全站 538 处内联 style（232 种取值）—— 同一个 `margin:0` 写了 72 次，
+   `font-size:var(--fs-sm);color:var(--dim)` 写了 18 次。改一次视觉要改 538 个地方。
+   ⚠️ 只抽**最高频且语义单一**的那些；一次性的、跟内容强相关的仍然留内联。
+   ========================================================================== */
+
+/* ---- 间距 ---- */
+.u-m0{margin:0}
+.u-mt1{margin-top:var(--sp-1,4px)}
+.u-mt2{margin-top:var(--sp-2,8px)}
+.u-mt3{margin-top:var(--sp-3,12px)}
+.u-mb0{margin-bottom:0}
+.u-mb2{margin-bottom:var(--sp-2,8px)}
+.u-ml-auto{margin-left:auto}
+.u-mr-auto{margin-right:auto}
+
+/* ---- 文字 ---- */
+.u-fs-xs{font-size:var(--fs-xs,12px)}
+.u-fs-sm{font-size:var(--fs-sm,13px)}
+.u-fs-md{font-size:var(--fs-md,16px)}
+.u-dim{color:var(--dim)}
+.u-bad{color:var(--bad-fg)}
+.u-warn{color:var(--warn-fg)}
+.u-muted{color:var(--dim);font-size:var(--fs-xs,12px)}
+.u-right{text-align:right}
+
+/* ---- 布局 ---- */
+.u-flex{display:flex}
+.u-flex-center{display:flex;gap:var(--sp-2,8px);align-items:center}
+.u-flex-wrap{display:flex;gap:var(--sp-2,8px);align-items:center;flex-wrap:wrap}
+.u-flex-between{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2,8px)}
+.u-w100{width:100%}
+.u-pointer{cursor:pointer}
+.u-hidden{display:none}
+.u-block{display:block}
+
+/* ---- 内嵌小滚动盒（长文本预览）----
+   口径：高度走 --clip-h（默认 320px），滚动到头**不带动外层**（overscroll-behavior），
+   并且 scroll-margin-top 给吸顶头让位（点锚点跳过来不会藏在页头下面）。
+   用法：<pre class="clip-box" style="--clip-h:180px">…</pre> */
+.clip-box{max-height:var(--clip-h,320px);overflow:auto;overscroll-behavior:contain;
+  scroll-margin-top:var(--sticky-h,96px)}
+
+/* ---- 面板 ---- */
+.u-panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg,14px);
+  padding:var(--sp-3,12px) var(--sp-4,16px);box-shadow:var(--shadow-sm)}
+.u-panel2{background:var(--panel2);border-radius:var(--r-md,10px);
+  padding:var(--sp-3,12px) var(--sp-4,16px)}

@@ -1,0 +1,186 @@
+/* 40-dashboard.css · 首页仪表盘｜2026-12-06 v2 移植版
+   参照面板口径：**没有左侧色条、没有一圈描边**；层次靠「白卡 + 极轻阴影 + 字号阶梯」表达，
+   语义色只在「真异常」时以**软底 + 语义色文字**出现（不再画 3px 竖条）。
+   ⚠️ 类名与 data-jump / [hidden] 等结构钩子一个都没改（tests_dash_home 守着）。 */
+:root{
+  --dh-teal:#0f766e; --dh-teal-fg:#0f766e; --dh-teal-soft:rgba(15,118,110,.08);
+  /* 顺序色阶的「慢」一端 + 分类色板（五个类别五种色相） */
+  --dh-warm:#b45309;
+  --dh-cat1:#0f766e; --dh-cat2:#2563eb; --dh-cat3:#7c3aed; --dh-cat4:#b45309; --dh-cat5:#64748b;
+  --dh-teal-bd:rgba(15,118,110,.24);
+}
+html[data-theme="dark"]{
+  --dh-teal:#14b8a6; --dh-teal-fg:#5eead4; --dh-teal-soft:rgba(45,212,191,.14);
+  --dh-warm:#fbbf24;
+  --dh-cat1:#2dd4bf; --dh-cat2:#60a5fa; --dh-cat3:#c4b5fd; --dh-cat4:#fbbf24; --dh-cat5:#94a3b8;
+  --dh-teal-bd:rgba(45,212,191,.28);
+}
+
+/* ---- ① 常驻状态条：一条安静的横栏，不是卡片 ---- */
+.dh-bar{display:flex;align-items:center;gap:var(--sp-2) var(--sp-5);flex-wrap:wrap;
+  background:var(--surface-2);border:0;border-radius:var(--r-lg);
+  padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3);font-size:var(--fs-sm);color:var(--text-2)}
+.dh-bar .dh-item{display:inline-flex;align-items:center;gap:var(--sp-2);min-width:0}
+.dh-bar b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.dh-bar .dh-up{font-size:var(--fs-md);letter-spacing:-.2px;white-space:nowrap}
+.dh-arrow{color:var(--text-3);flex:none}
+.dh-tap{cursor:pointer;border-radius:var(--r-sm);padding:1px 6px;margin:-1px -6px}
+.dh-tap:hover{background:var(--surface-3);color:var(--text)}
+.dh-tap:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* ---- ② 异常汇总：软底提示行（无竖条、无圈边）---- */
+.dh-alerts{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.dh-alerts[hidden]{display:none}
+.dh-alert{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;cursor:pointer;
+  border:0;border-radius:var(--r-lg);background:var(--surface-2);
+  padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);color:var(--text);box-shadow:none}
+.dh-alert:hover{background:var(--surface-3)}
+.dh-alert .dh-at{font-weight:600;min-width:0}
+.dh-alert .dh-as{color:var(--text-2);font-size:var(--fs-sm);min-width:0}
+.dh-alert .dh-arrow{margin-left:auto}
+.dh-alert.is-warn{background:var(--warn-bg);border:0}
+.dh-alert.is-warn .dh-at{color:var(--warn-fg)}
+.dh-alert.is-bad{background:var(--bad-bg);border:0}
+.dh-alert.is-bad .dh-at{color:var(--bad-fg)}
+
+/* ---- ③ 今日带：5 张可点的小卡（参照面板的 toggle-button 口径）---- */
+.dh-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.dh-tile{position:relative;background:var(--surface);border:0;border-radius:var(--r-lg);
+  padding:var(--sp-4) var(--sp-5);box-shadow:var(--shadow-sm);min-width:0;cursor:pointer;
+  transition:box-shadow .15s ease,background .15s ease}
+.dh-tile:hover{box-shadow:var(--shadow-md);background:var(--surface)}
+.dh-tile:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dh-tile .dh-k{color:var(--text-2);font-size:var(--fs-xs);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-tile .dh-v{font-size:var(--fs-xl);font-weight:600;letter-spacing:-.4px;color:var(--text);
+  font-variant-numeric:tabular-nums;margin-top:var(--sp-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-tile .dh-s{color:var(--text-2);font-size:var(--fs-xs);margin-top:var(--sp-1);overflow-wrap:anywhere}
+.dh-tile .dh-arrow{position:absolute;right:var(--sp-3);top:var(--sp-3);font-size:var(--fs-sm);opacity:.45}
+.dh-tile:hover .dh-arrow{opacity:.9}
+.dh-tile.is-warn{background:var(--warn-bg)}
+.dh-tile.is-warn .dh-v{color:var(--warn-fg)}
+.dh-tile.is-bad{background:var(--bad-bg)}
+.dh-tile.is-bad .dh-v{color:var(--bad-fg)}
+.dh-tile.is-muted{background:var(--surface-2)}
+.dh-tile.is-muted .dh-v{color:var(--text-2)}
+
+/* ---- ④~⑦ 两列网格 ---- */
+.dh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.dh-sec{background:var(--surface);border:0;border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-5);
+  box-shadow:var(--shadow-sm);min-width:0}
+.dh-h{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.dh-h .dh-ht{font-size:var(--fs-base);font-weight:600;color:var(--text);letter-spacing:0;white-space:nowrap}
+.dh-h .dh-hv{font-size:var(--fs-xs);color:var(--text-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh-h .dh-hv b{color:var(--text);font-variant-numeric:tabular-nums}
+.dh-row{display:flex;align-items:baseline;gap:var(--sp-2);padding:var(--sp-2) 0;
+  border-top:1px solid var(--border);min-width:0}
+.dh-row:first-of-type{border-top:none}
+.dh-row .dh-rt{font-size:var(--fs-sm);color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.dh-row .dh-rv{font-size:var(--fs-xs);color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.dh-row .dh-rv b{color:var(--text)}
+.dh-msg{font-size:var(--fs-sm);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dh-mute{color:var(--text-3)}
+
+/* 胶囊：无边框、软底 ---- */
+.dh-pill{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:var(--r-full);
+  padding:3px 10px;font-size:var(--fs-xs);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.dh-pill.off{color:var(--text-3);background:transparent;border:0}
+.dh-pill.is-bad{background:var(--bad-bg);color:var(--bad-fg)}
+.dh-pill.is-warn{background:var(--warn-bg);color:var(--warn-fg)}
+.dh-bar.is-warn{background:var(--warn-bg)}
+.dh-bar.is-bad{background:var(--bad-bg)}
+.dh-bar .dh-item.is-warn b{color:var(--warn-fg)}
+.dh-bar .dh-item.is-bad b{color:var(--bad-fg)}
+.dh-row.is-muted .dh-rt{color:var(--text-2);font-weight:400}
+.dh-row.is-muted .dh-rv{color:var(--text-3)}
+.dh-wait{color:var(--text-2);font-size:var(--fs-sm);padding:2px 0}
+.dh-pills{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-2)}
+
+/* 群选择器胶囊（复用 .dh-pill；仍是 <button>，把全局按钮样式盖回去）*/
+.dh-pill.dh-gtab{font-weight:500;box-shadow:none;background:var(--surface-2);border:0;
+  min-height:0;height:auto;max-width:100%;min-width:0;padding:4px 10px}
+.dh-pill.dh-gtab .dh-gn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh-pill.dh-gtab b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-3)}
+.dh-pill.dh-gtab:hover{background:var(--surface-3);color:var(--text)}
+.dh-pill.dh-gtab:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dh-pill.dh-gtab.is-on{background:var(--brand-soft);border:0;color:var(--brand-text);font-weight:600}
+.dh-pill.dh-gtab.is-on b{color:var(--brand-text)}
+.dh-pill.dh-gtab.is-on:hover{background:var(--brand-soft);color:var(--brand-text)}
+.dh-tap2{cursor:pointer}
+.dh-tap2:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-sm)}
+
+/* ---- ⑧ 档案：一行安静的统计（不再画虚线框）---- */
+.dh-arch{border:0;border-radius:var(--r-lg);background:var(--surface-2);
+  padding:var(--sp-3) var(--sp-4);font-size:var(--fs-xs);color:var(--text-2);
+  font-variant-numeric:tabular-nums;margin-bottom:var(--sp-3)}
+.dh-arch b{color:var(--text);font-weight:600}
+
+/* ---- 折叠：群列表 / 服务健康 ---- */
+.dh-more{background:var(--surface);border:0;border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-5);
+  box-shadow:var(--shadow-sm);margin-bottom:var(--sp-3)}
+.dh-more>summary{cursor:pointer;font-size:var(--fs-sm);color:var(--text-2);font-weight:500;padding:var(--sp-2) 0}
+.dh-more>summary:hover{color:var(--text)}
+.dh-more section{margin:var(--sp-3) 0 0;box-shadow:none;border:0;padding:0 0 var(--sp-3)}
+
+@media (max-width:860px){
+  .dh-grid{grid-template-columns:minmax(0,1fr)}
+  .dh-today{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+  .dh-bar{gap:var(--sp-2) var(--sp-3);padding:var(--sp-2) var(--sp-3)}
+  .dh-bar .dh-up{font-size:var(--fs-base)}
+}
+
+/* 超宽屏（侧栏收起后内容吃满，>=1900px）：两列会被拉得太宽，芯片也很空，换三列 / 四格一直等分。 */
+@media (min-width:1900px){
+  .dh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dh-today{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* ==========================================================================
+   ⑨ 2026-12-07 首页重做：图元（大数字 / 占比条 / 分时柱 / 迷你趋势）
+   —— 只服务「回复耗时 / 用量构成 / 活跃分布」三块，全部 dh-* 前缀，不碰别处。
+   ⚠️ 色阶 dh-c1..dh-c5 = "同一份数据固定位置取色"（最强的段永远 c1，最淡的 c5）；
+      同一条占比条里第 i 段永远是 c(i) —— 图例、圆点、条本身才不会各说各的。
+   ⚠️ 悬停底色**不在这里写**：可点行已经并进 20-components.css 的 --row-hover 那一组。
+   ========================================================================== */
+.dh-span2{grid-column:1 / -1}
+/* 顺序色阶（“程度”：快 -> 慢）：青 -> 中性灰 -> 琥珀，「慢的那一截」不再和快的长一模一样。
+   ⚠️ 色阶只用于「同一个量的不同程度」；不同类别用 .dh-cat1..5（分类色板）。 */
+.dh-c1{background:var(--dh-teal)}
+.dh-c2{background:var(--dh-teal);opacity:.62}
+.dh-c3{background:var(--text-3)}
+.dh-c4{background:var(--dh-warm);opacity:.7}
+.dh-c5{background:var(--dh-warm)}
+
+.dh-cat1{background:var(--dh-cat1)}
+.dh-cat2{background:var(--dh-cat2)}
+.dh-cat3{background:var(--dh-cat3)}
+.dh-cat4{background:var(--dh-cat4)}
+.dh-cat5{background:var(--dh-cat5)}
+.dh-figs{display:flex;gap:var(--sp-6);flex-wrap:wrap;margin:var(--sp-1) 0 var(--sp-3)}
+.dh-fig b{display:block;font-size:calc(var(--fs-xl) + 6px);font-weight:600;letter-spacing:-.8px;
+  color:var(--text);font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap}
+.dh-fig span{display:block;margin-top:3px;font-size:var(--fs-xs);color:var(--text-2)}
+.dh-meter{display:flex;gap:2px;height:8px;border-radius:var(--r-full);overflow:hidden;
+  background:var(--surface-3);margin:0 0 var(--sp-2)}
+.dh-meter>i{display:block;min-width:3px;border-radius:2px}
+.dh-blegend{display:flex;flex-wrap:wrap;gap:4px var(--sp-4);font-size:var(--fs-xs);
+  color:var(--text-2);margin-bottom:var(--sp-1)}
+.dh-bk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dh-bk>i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.dh-bk b{color:var(--text);font-variant-numeric:tabular-nums}
+.dh-sub{font-size:var(--fs-xs);color:var(--text-2);margin:var(--sp-3) 0 var(--sp-1)}
+.dh-sub b{color:var(--text);font-variant-numeric:tabular-nums}
+.dh-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.dh-spark{display:inline-flex;align-items:flex-end;gap:2px;height:20px;vertical-align:middle;margin-left:var(--sp-2)}
+.dh-spark>i{display:block;width:5px;border-radius:2px 2px 0 0;background:var(--dh-teal);opacity:.36}
+.dh-spark>i.is-now{opacity:1}
+.dh-bars{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:var(--sp-1)}
+.dh-bars>i{flex:1 1 0;min-width:2px;border-radius:2px 2px 0 0;background:var(--dh-teal);opacity:.42}
+.dh-bars>i.is-now{opacity:1}
+.dh-axis{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-3);
+  margin:3px 0 var(--sp-1)}
+@media (max-width:860px){
+  .dh-span2{grid-column:auto}
+  .dh-figs{gap:var(--sp-4)}
+  .dh-fig b{font-size:var(--fs-xl)}
+}

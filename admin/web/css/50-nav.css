@@ -1,0 +1,226 @@
+/* split: 50-nav.css | 原 style.css L915-L1058 | 左侧导航·三档响应式 | 逐字搬运，按序加载勿调换 */
+/* ============================ 导航左栏（2026-10-02 第十轮：13 个平级 tab -> 4 组）============================
+   为什么改：13 个平级 tab 顶栏占 970px，1440 宽下顶栏被挤成两行；
+   分组之后「找某个页面」从"横扫一排"变成两跳（先认组、再认项）。
+   三档（顾问定稿）：宽屏 216px 带文字 / <1200px 收成 64px 纯图标 / <900px 变顶部横条。
+
+   🔴 这里每一条都只负责**视觉**，别把结构搬进 CSS：
+      · 13 个按钮的 id / class / data-tab 一个都没动（#mainNav .main-nav-btn[data-tab] 照常命中，
+        switchTab() 一个字都没改）；
+      · 徽标是**显示层**：app.js 只改单个节点的 textContent，绝不重绘 #mainNav；
+      · 分组容器是 .nav-group[data-navgroup]，不是 data-tab（那是页签钩子）。
+      · 组名是**纯标题**（2026-12-06 用户要求去掉折叠）：不可点、没有箭头、没有 localStorage。
+        可点项 hover 给 --panel3 浅底，选中态原样不动。 */
+/* 顶栏：左标题 / 右（命令面板 + 主题 + 状态）。.hdr-main / .hdr-right 就是原来那两个内联 flex 行。 */
+.hdr-main{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:nowrap;min-width:0;flex:0 1 auto}
+.hdr-right{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:nowrap;justify-content:flex-end}
+/* 🔴 2026-12-05（阶段 2.5）：顶栏右侧那排按钮**不许被状态文字推着走**。
+   原来 .meta 的文字一变宽（运行时长走字 / 状态文字变长），整个 .hdr-right 就重排，
+   按钮左右挪 7px。给它 min-width + 不压缩，文字变化只影响 .meta 自己。 */
+.hdr-right>*{flex:none}
+.hdr-right .meta{flex:0 1 auto}
+.shell{display:flex;align-items:flex-start;width:100%}
+/* ⭐ 2026-12-05（返工）外壳是一屏高的 flex 行，两列各自滚（照 Alpha 的 .app-shell）：
+     .shell  flex 行 + height:100% + min-height:0 + overflow:hidden
+     左栏    独立滚动（见 .main-nav）
+     右区    独立滚动（下面这条）
+   ⚠️ align-items 必须从 flex-start 改成 stretch：flex-start 会让两列各自按内容定高，
+      左栏就又变成「内容多高就多高」-> 失去独立滚动。 */
+.shell{display:flex;align-items:stretch;width:100%;height:100%;min-height:0;overflow:hidden}
+.shell>main{flex:1;min-width:0;min-height:0;overflow:hidden auto;overscroll-behavior:contain}
+/* 左栏本体：宽屏 216px。sticky 的偏移量吃 --hdr-h（app.js 量顶栏高度写进去）——
+   写死 64px 在顶栏换成两行时会盖住第一组标题（窄屏尤其明显）。 */
+
+
+/* ⭐ 2026-12-05（返工）左栏改成 app-shell 里的**独立滚动列**（照 Alpha 的 .app-sidebar）：
+     position:static（不再 sticky —— 外壳本身不滚，不需要贴顶）
+     height:100% + min-height:0（占满外壳给它的空间，而不是自己算 100vh - header）
+     overflow:hidden auto + overscroll-behavior:contain（左栏滚到头**不把滚动传给外面**）
+   ⚠️ overscroll-behavior:contain 是关键：没有它，左栏滚到底再滚会连带把右区/整页带跑。 */
+/* 2026-12-07（用户：「侧边栏的收起有点僵硬，可以优化一下收起和展开的过程」）：
+   宽度/内边距补过渡 —— 232<->64 是**滑过去**的，不是「啪」一下跳；
+   标签用「宽度归零 + 淡出」（见下面 nav-compact 那段），主区 max-width 也补过渡。 */
+.main-nav{transition:width .18s ease,padding .18s ease,opacity .09s ease;position:relative;display:flex;flex-direction:column;
+    gap:2px;width:var(--nav-w,232px);flex:none;
+    height:100%;min-height:0;overflow:hidden auto;overscroll-behavior:contain;
+    background:none;border:0;border-radius:0;
+    padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-3);margin:0;flex-wrap:nowrap}
+.nav-group{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nav-sub{transition:margin .18s ease,opacity .14s ease,max-height .18s ease;max-height:24px;overflow:hidden;margin:var(--sp-4) 0 2px;padding-left:var(--sp-3);font-size:var(--fs-xs);font-weight:600;
+   color:var(--text-3);letter-spacing:0;white-space:nowrap;
+   user-select:none;pointer-events:none}
+.nav-group .nav-sub:first-of-type{margin-top:4px}
+/* 第一组（公共）的标题跟右上角的收起按钮同一行：上面没有别的东西了，20px 就是白留的空白 */
+.nav-group:first-of-type .nav-ghd{margin-top:0}
+
+/* 组间 8px：让「这是一组」有物理边界（分组容器之间的呼吸）。 */
+.nav-group + .nav-group{margin-top:8px}
+
+.nav-ghd{transition:margin .18s ease,padding .18s ease,max-height .18s ease,opacity .14s ease;max-height:48px;overflow:hidden;display:flex;align-items:center;gap:var(--sp-1);margin-top:var(--sp-5);padding:var(--sp-2) var(--sp-2) 4px;
+  font-size:var(--fs-xs);font-weight:600;color:var(--text-3);letter-spacing:0;white-space:nowrap;
+  min-width:0;background:none;border:0;border-radius:0;cursor:default;user-select:none}
+.nav-ghd .nav-gt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 右侧那条 1px 横线：flex:1 一路撑到左栏右边缘 —— 没有它，「标题」和「可点项」只差字号和颜色。 */
+.nav-ghd .nav-gline{display:none}
+/* 组头左侧那颗**静态小圆点**（原来是折叠箭头 ▾，会转 -90°）：只是个「这是标题」的视觉锚点，
+   不可聚焦、不带 hover、点了没有任何行为。 */
+.nav-ghd .nav-gdot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--text-3);
+  margin:0 2px 0 1px}
+.nav-gbadge{flex:none;min-width:18px;text-align:center;font-size:var(--fs-xs);font-weight:600;
+  font-variant-numeric:tabular-nums;border-radius:var(--r-full);padding:1px 5px;color:var(--text-2);
+  background:var(--surface-2);border:0;line-height:1.4}
+.nav-gbadge[hidden]{display:none}
+.nav-gbadge.is-warn{color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-bd)}
+.nav-gbadge.is-bad{color:var(--bad-fg);background:var(--bad-bg);border-color:var(--bad-bd)}
+/* 阶段 5：公共 / 账号两区的标题说明。视觉区隔不靠新控件：
+   ① 公共标题右侧「所有账号共享」；账号标题右侧「当前账号：X · 状态」（随切号更新）；
+   ② 账号组标题与左侧竖条用强调色，和公共区区分；
+   ③ 组头不可折叠（纯标题），<1200px 收成细线（.nav-ghd>* 会一起藏掉，见下面的档位 2）。 */
+.nav-ghd .nav-gtag{flex:none;font-size:var(--fs-xs);font-weight:500;letter-spacing:0;
+  color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.nav-ghd .nav-gacct{flex:none;max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:var(--fs-xs);font-weight:600;letter-spacing:0;color:var(--brand-text)}
+.nav-ghd .nav-gacct b{color:var(--accent-fg);font-weight:700}
+.nav-ghd .nav-gstate{color:var(--text-3);font-weight:500}
+.nav-group[data-navgroup="account"] .nav-ghd .nav-gt{color:var(--brand-text)}
+.nav-zone-account .main-nav-btn{border-left:0}
+.nav-zone-account .main-nav-btn.active{border-left:0}
+/* 可点项**整体左缩进 12px**（组名齐左）—— 组名 / 可点项的层级一眼可见；
+   hover 浅底 / 选中白卡片 / 手型指针原样保留。
+   ⚠️ width 必须写成 calc(100% - 12px)：只写 margin-left 会让按钮比左栏宽 12px（横向溢出）。 */
+#mainNav .main-nav-btn{transition:padding .18s ease,gap .18s ease;
+  width:100%;margin-left:0;justify-content:flex-start;gap:var(--sp-2);
+  padding:0 var(--sp-3);font-size:var(--fs-sm);position:relative;text-align:left;height:var(--tap-min)}
+#mainNav .main-nav-btn .nav-ico{flex:none;width:18px;text-align:center;font-size:var(--fs-base);line-height:1;
+  color:var(--text-3);display:inline-flex;align-items:center;justify-content:center}
+#mainNav .main-nav-btn:hover .nav-ico,#mainNav .main-nav-btn.active .nav-ico{color:currentColor}
+#mainNav .main-nav-btn .nav-label{transition:opacity .14s ease,max-width .18s ease;flex:1 1 auto;max-width:200px;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;text-align:left}
+
+#mainNav .main-nav-btn:hover{background:var(--surface-2);color:var(--text);cursor:pointer}
+#mainNav .main-nav-btn.active:hover{background:var(--nav-active-bg)}
+/* 活徽标：平时是**灰数字**，只有异常才上色（is-warn 橙 = 待办/健康不足；is-bad 红 = 出错；
+   is-muted 灰 = "静了"，不是故障）。不加动画 —— 它每 5 秒可能变一次，闪的是噪声不是信息。 */
+.nav-badge{transition:max-width .18s ease,width .18s ease,height .18s ease,padding .18s ease,background .18s ease,color .18s ease;flex:none;font-size:var(--fs-xs);font-weight:500;font-variant-numeric:tabular-nums;
+  color:var(--text-3);white-space:nowrap;max-width:76px;overflow:hidden;
+  text-overflow:ellipsis;padding:0 2px;text-align:right}
+.nav-badge[hidden]{display:none}
+.nav-badge.is-warn{color:var(--warn-fg)}
+.nav-badge.is-bad{color:var(--bad-fg)}
+.nav-badge.is-muted{color:var(--dim-light)}
+
+/* ---- 档位 2（<1200px）：收成 64px 纯图标 ----
+   标签整条藏掉（不是缩小 —— 缩小的字读不了），分组标题变成一条分隔细线；
+   徽标那颗节点还在、textContent 也不动，只是画成图标右上角的小圆点：
+   灰 = 有数字，橙 / 红 = 异常。宽屏切回来立刻是数字（同一份数据、同一个节点）。 */
+@media (max-width:1199px){
+  .main-nav{width:64px;padding:12px 6px 10px 6px}
+  .nav-sub{display:none}
+  .nav-ghd{height:1px;padding:0;margin:7px 6px;background:var(--line);border-top:0;overflow:hidden;
+    pointer-events:none}                              /* 1px 的细线不是点击目标（折叠在这档无意义） */
+  .nav-ghd>*{display:none}
+  #mainNav .main-nav-btn{justify-content:center;padding:9px 0;gap:0;margin-left:0;width:100%}
+  #mainNav .main-nav-btn .nav-label{display:none}
+  #mainNav .main-nav-btn .nav-ico{width:auto;font-size:var(--fs-md)}
+  #mainNav .main-nav-btn .nav-badge{position:absolute;top:5px;right:9px;min-width:6px;height:6px;
+    max-width:none;padding:0;font-size:0;line-height:0;border-radius:50%;
+    background:var(--dim-light);color:transparent;overflow:visible}
+  #mainNav .main-nav-btn .nav-badge.is-warn{background:var(--warn)}
+  #mainNav .main-nav-btn .nav-badge.is-bad{background:var(--bad)}
+  #mainNav .main-nav-btn .nav-badge.is-muted{background:var(--line-hover)}
+}
+
+/* ---- 档位 3（<900px）：变顶部横条（一行，横向可滚；分组之间用竖线分，不再用标题占高）----
+   ⚠️ 横条是**故意**横向滚动的（13 项一屏放不下），所以它自带 overflow-x:auto：
+   逐元素溢出要跳过"能滚的容器"，别把它当裁切报出来。 */
+@media (max-width:899px){
+  .shell{flex-direction:column;align-items:stretch}
+  .main-nav{position:static;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px;
+    width:auto;height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;margin:12px 12px 0;padding:6px;
+    scrollbar-width:thin}
+  .nav-group{flex-direction:row;align-items:center;gap:4px;flex:none}
+  .nav-sub{display:none}
+  .nav-group + .nav-group{margin-top:0}
+  .nav-group + .nav-group{padding-left:6px;border-left:1px solid var(--line)}
+  .nav-ghd{display:none}
+  #mainNav .main-nav-btn{width:auto;flex:none;padding:6px 10px;gap:6px;margin-left:0}
+  #mainNav .main-nav-btn .nav-label{display:inline;flex:none;overflow:visible}
+  #mainNav .main-nav-btn .nav-badge{position:static;min-width:0;height:auto;padding:0 2px;
+    font-size:var(--fs-xs);line-height:1.5;border-radius:0;background:transparent;color:var(--dim);overflow:visible}
+  #mainNav .main-nav-btn .nav-badge.is-warn{background:transparent;color:var(--warn-fg)}
+  #mainNav .main-nav-btn .nav-badge.is-bad{background:transparent;color:var(--bad-fg)}
+  #mainNav .main-nav-btn .nav-badge.is-muted{background:transparent;color:var(--dim-light)}
+}
+
+
+@media (max-height:760px) and (min-width:1200px){
+  .main-nav{padding-top:8px;padding-bottom:8px;gap:1px}
+  .nav-group{gap:1px}
+  .nav-group + .nav-group{margin-top:3px}
+  .nav-ghd{margin-top:6px;padding:3px 0 1px}
+  .nav-sub{margin:4px 0 1px}
+  .nav-group .nav-sub:first-of-type{margin-top:2px}
+  #mainNav .main-nav-btn{padding:2px 9px;font-size:var(--fs-sm)}
+  #mainNav .main-nav-btn .nav-ico{font-size:var(--fs-sm)}
+  .acct-pill-wrap{margin-top:4px;padding-top:4px}
+}
+/* 更矮（< 640px）：再压一档，并且把两条 .nav-sub 小标题收掉（省 2×24px）。
+   ⚠️ 收掉小标题不是丢信息：三个分区靠「分组标题条 + 缩进」仍分得清。 */
+@media (max-height:640px) and (min-width:1200px){
+  .main-nav{padding-top:6px;padding-bottom:2px}
+  .nav-sub{display:none}
+  .nav-ghd{margin-top:4px;padding:2px 0 1px}
+  #mainNav .main-nav-btn{padding:1px 9px}
+  .acct-pill-wrap{margin-top:2px;padding-top:1px}
+}
+
+
+/* 收起按钮：26x26 的方形小按钮（靠右）。
+   ⚠️ 2026-12-07 用户：「这个是不是留太多空白了」——原来是 width:100% 的一条空白横条，
+   表面上长像一个输入框。现在只占图标那么大。 */
+.nav-rail-toggle{transition:right .18s ease,transform .18s ease,background .12s ease,color .12s ease;position:absolute;top:10px;right:12px;z-index:2;
+  display:flex;align-items:center;justify-content:center;width:26px;height:26px;min-height:0;
+  padding:0;margin:0;border:0;border-radius:var(--r-sm);background:none;
+  color:var(--text-3);font:inherit;font-size:var(--fs-md);line-height:1;box-shadow:none;
+  cursor:pointer}
+.nav-rail-toggle:hover{background:var(--surface-2);color:var(--text)}
+/* 收起/展开：**不用**整块淡出再翻转（中途会露出半截文字）；所有会变的东西都各自有过渡：
+   宽度 / padding（.main-nav）· 标签宽度（.nav-label）· 分组标题高度（.nav-ghd）·
+   小标题高度（.nav-sub）· 徽标缩成点（.nav-badge）· 账号胶囊（.acct-pill-*）。 */
+.nav-rail-toggle:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+@media (min-width:900px){
+  /* 顶部留出收起按钮那一行（padding 也吃过渡，所以按钮不会把图标挤得跳一下） */
+  html.nav-compact .main-nav{width:64px;padding:44px 6px 10px 6px}
+  html.nav-compact .nav-sub{max-height:0;opacity:0;margin:0;padding:0}
+  /* 组头收成一条 1px 细线（和 <1200px 那档完全一样：不是新控件，只是分隔） */
+  html.nav-compact .nav-ghd{max-height:1px;padding:0;margin:7px 6px;opacity:0;
+    background:var(--line);border-top:0;overflow:hidden;pointer-events:none}
+  /* 收起态：按钮仍绝对定位，只是居中到顶部（收回文档流会让图标瞬间下移 30px，看着更僵） */
+  html.nav-compact .nav-rail-toggle{top:12px;right:50%;transform:translateX(50%)}
+  /* 不用 justify-content:center（它不能过渡，会在翻转那一帧把图标弹一下）；
+     用等宽内边距 (52-18)/2 = 17px 把 18px 的图标推到 64px 栏的正中。 */
+  html.nav-compact #mainNav .main-nav-btn{padding:9px 14px;gap:0;margin-left:0;width:100%}
+  /* 标签不是 display:none 而是「宽度归零 + 淡出」：232->64 才有过渡，
+     不会「标签瞬间消失、图标再跳过去」。 */
+  html.nav-compact #mainNav .main-nav-btn .nav-label{flex:1 1 auto;max-width:0;opacity:0;margin:0;padding:0;overflow:hidden}
+  html.nav-compact #mainNav .main-nav-btn .nav-ico{width:auto;font-size:var(--fs-md)}
+  /* 徽标那颗节点还在、textContent 也不动，只是画成图标右上角的小圆点：灰 = 有数字，橙/红 = 异常 */
+  /* 徽标缩成 6px 小圆点（留在文档流里，宽度/高度/padding 都有过渡 —— 不再 absolute 跳位） */
+  html.nav-compact #mainNav .main-nav-btn .nav-badge{min-width:6px;width:6px;height:6px;max-width:6px;
+    padding:0;font-size:0;line-height:0;border-radius:50%;background:var(--dim-light);
+    color:transparent;overflow:hidden}
+  html.nav-compact #mainNav .main-nav-btn .nav-badge.is-warn{background:var(--warn)}
+  html.nav-compact #mainNav .main-nav-btn .nav-badge.is-bad{background:var(--bad)}
+  html.nav-compact #mainNav .main-nav-btn .nav-badge.is-muted{background:var(--line-hover)}
+  /* 账号胶囊：64px 装不下名字 -> 只留状态圆点；点开弹层里名字是全的 */
+  html.nav-compact .acct-pill{padding:8px 4px;gap:0}
+  html.nav-compact .acct-pill-name,
+  html.nav-compact .acct-pill-state,
+  html.nav-compact .acct-pill-chev{max-width:0;opacity:0;padding:0;margin:0;overflow:hidden}
+
+  html.nav-compact main{max-width:4000px}
+  main{transition:max-width .18s ease}
+}
+/* <1200px 左栏本来就自动收成 64px（档位 2）：这时收起按钮没有意义（点了也不会变宽），藏起来。 */
+@media (max-width:1199px){ .nav-rail-toggle{display:none} }
+@media (max-width:899px){ .nav-rail-toggle{display:none} }

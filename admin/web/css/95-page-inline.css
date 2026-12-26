@@ -1,0 +1,263 @@
+
+
+
+/* 2026-12-06 v2：功能不再各有身份色（参照面板只用一个强调色）。
+   五个变量保留（60-games.js 还在写 --fc:var(--f-bj)），但统一成中性灰 ——
+   功能靠名字区分，不靠颜色；只有异常态才上语义色。 */
+:root{--f-bj:var(--text-3); --f-tarot:var(--text-3); --f-fortune:var(--text-3);
+  --f-checkin:var(--text-3); --f-dice:var(--text-3)}
+/* 顶部三条「线」：都不是卡片（原来是 4 张大卡 + 4 张大卡 + 一张表，往下滑半天） */
+.game-strip{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 8px}
+.game-kpi{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r-md);padding:6px 12px;box-shadow:var(--shadow-sm);
+  font-size:var(--fs-sm);color:var(--dim)}
+.game-kpi .gk{white-space:nowrap}
+.game-kpi .gk b{font-size:var(--fs-md);font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.game-kpi .gk.accent b{color:var(--accent-fg)}
+.game-kpi .gk.think b{color:var(--think)}
+.game-kpi .gk.ok b{color:var(--accent2)}
+.game-slabel{font-size:var(--fs-sm);font-weight:700;color:var(--dim);letter-spacing:.4px;white-space:nowrap}
+.game-feats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.game-feat{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-full);padding:2px 5px 2px 10px;box-shadow:var(--shadow-sm);font-size:var(--fs-sm);white-space:nowrap}
+.game-feat .fi{font-size:var(--fs-sm);line-height:1}
+.game-feat.off{opacity:.75}
+.game-feat.off .fn{color:var(--dim)}
+.game-feat.warn{border-color:var(--warn-bd);background:var(--warn-bg)}
+/* 这个群整体关着（群总开关关）：这排开关是禁用态 —— 看得见、点不动，别让人以为点了会生效。
+   用 .dis 而不是 :disabled 选择器：药丸上的 input 才是 disabled，视觉上要让整颗药丸都灰。 */
+.game-feat.dis{opacity:.45;border-style:dashed;cursor:not-allowed}
+.game-feat.dis .switch{pointer-events:none}
+.game-usage-line{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--dim)}
+.game-usage-line .gk{white-space:nowrap}
+.game-usage-line .gk b{color:var(--fg);font-variant-numeric:tabular-nums}
+  /* 🔴 2026-12-05（返工）：分隔符「｜」原来用 --line-hover（#c4ccd8）on 页面底 #f4f6f9
+     = 1.49:1，看不清。分隔符要「退后」但不能消失 -> 用 --dim（#57606e，5.9:1），
+     靠字号小来退后，不靠降低对比度。 */
+  .game-usage-line .sep{color:var(--dim);opacity:.55}
+/* 左列表：头部是「新群默认 + 口径」一行小控件，每一行 = 群名 + 徽标 + 右侧开关 */
+
+/* 2026-12-06 v4：.game-split 已并入统一分栏组件 .split（css/10-layout.css） */
+.game-glist{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:6px;
+  display:flex;flex-direction:column;gap:6px;max-height:62vh;min-width:0}
+.game-ghead{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:2px 4px 5px;
+  border-bottom:1px solid var(--line);font-size:var(--fs-sm);color:var(--dim)}
+.game-ghead.off{opacity:.6}
+.game-ghead .gh-t{font-weight:600;white-space:nowrap}
+.game-ghead .gh-info{width:15px;height:15px;border-radius:50%;border:1px solid var(--line-hover);color:var(--dim);
+  font-size:var(--fs-sm);line-height:13px;text-align:center;cursor:help;flex:0 0 auto}
+.game-ghead .switch{transform:scale(.86);margin:0 -2px}
+.game-ghead .range-group{padding:2px;border-radius:var(--r-sm)}
+.game-ghead .range-btn{padding:2px 7px;font-size:var(--fs-sm);border-radius:var(--r-xs)}
+.game-grows{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0}
+.game-grow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;
+  background:var(--panel);border:1px solid transparent;border-left:3px solid transparent;border-radius:var(--r-sm);
+  padding:6px 9px;cursor:pointer;color:var(--fg);box-shadow:none;font-weight:400}
+.game-grow:hover{background:var(--row-hover);border-color:var(--line);border-left-color:var(--line-hover);
+  color:var(--fg)}
+/* 选中 = 左侧色条 + 浅蓝底（开关自己那套绿/灰不跟着变，对比度不被高亮吃掉） */
+.game-grow.active{background:var(--accent-soft);border-color:var(--accent-bd);border-left-color:var(--accent)}
+.game-grow:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+.game-grow .gn{display:block;font-weight:600;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.game-grow .gb{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.game-grow .switch{flex:0 0 auto}
+.game-gdetail{min-width:0}
+
+  .pm-item{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;
+    border-radius:var(--r-sm);padding:7px 9px;cursor:pointer;font:inherit;color:inherit;line-height:1.45}
+  .pm-item:hover{background:var(--surface-2);border-color:transparent}
+  .pm-item.is-on{background:var(--brand-soft);border-color:transparent;box-shadow:none}
+  .pm-item.is-on b{color:var(--brand-text)}
+  .pm-item b{font-size:var(--fs-sm);font-weight:600}
+  .pm-item .hint{font-size:var(--fs-sm);color:var(--dim)}
+  /* 2026-12-06 v2：分组不再按阶段上色（原来 6 组 5 种色 + 每个组头一块色底）。
+     现在只有「组名一行灰字」，选中项用品牌软底 —— 一个强调色贯穿全站。 */
+  .pm-group{--stage:var(--text-3);--stage-bg:transparent;--stage-bd:transparent;
+    display:flex;flex-direction:column;gap:2px;background:transparent;border:0;
+    border-left:0;border-radius:0;padding:0;margin:0}
+  .pm-group + .pm-group{margin-top:8px}
+  #personaMenu{max-height:calc(100vh - 130px);padding:var(--sp-2);gap:0;
+    background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+  #prSummary .sum-row.sum-card,#sumBgList .sum-row.sum-card{display:flex;align-items:center;gap:10px}
+  #prSummary .sum-card summary,#sumBgList .sum-card summary{flex:1;min-width:0}
+  #prSummary .sum-card summary b,#sumBgList .sum-card summary b{margin-right:8px}
+  .pm-group-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:var(--sp-3) var(--sp-2) var(--sp-1);margin:0;
+    border:0;border-radius:0;background:transparent;
+    font-size:var(--fs-xs);font-weight:600;color:var(--text-3);letter-spacing:0}
+  .pm-group-hd::before{content:none}
+  .pm-group-hd span{flex:1;min-width:0}
+  .pm-group-hd em{font-style:normal;font-size:var(--fs-xs);font-weight:400;color:var(--text-3);white-space:nowrap}
+  .pm-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:var(--r-sm);border:0;
+    background:var(--surface-2);color:var(--text-3);font:600 var(--fs-xs)/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    vertical-align:1px;white-space:nowrap}
+  .pm-item.is-on .pm-badge{background:var(--brand-soft);color:var(--brand-text)}
+  /* 卡片头徽标：按阶段配色，和左侧分组一一对应（不再只有一种淡蓝） */
+  /* 卡片头徽标：不再按阶段配色（原来 6 种色），统一品牌软底 + 小字 */
+  .pcard-badge{--pc:var(--brand-text);--pc-bg:var(--brand-soft);--pc-bd:transparent;
+    display:inline-flex;align-items:center;gap:4px;margin:0 0 var(--sp-2);padding:2px 8px;
+    border-radius:var(--r-full);border:0;background:var(--pc-bg);color:var(--pc);
+    font:600 var(--fs-xs)/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  /* 工具规划：搜索供应商/Key/模型链折叠到高级设置，不占主编辑区 */
+  .tool-adv{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:0 12px}
+  .tool-adv>summary{cursor:pointer;padding:9px 0;font-size:var(--fs-sm);font-weight:600;color:var(--dim);
+    list-style:none;display:flex;align-items:center;gap:6px}
+  .tool-adv>summary::-webkit-details-marker{display:none}
+  .tool-adv>summary:before{content:'▸';color:var(--dim-light);font-size:var(--fs-sm)}
+  .tool-adv[open]>summary{color:var(--fg);border-bottom:1px solid var(--line);margin-bottom:8px}
+  .tool-adv[open]>summary:before{content:'▾'}
+  /* 摘要：单列流。列表在上、压缩事件在下，展开详情时不会挤出一块左侧空白。 */
+  .sum-bg-grid{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .sum-bg-grid > div{width:100%}
+  #sumBgList{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+
+  #sumBgList{align-items:start}
+  .sum-event{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;padding:0}
+  .sum-event-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-sm);
+    margin:0;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .sum-event-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;padding:10px 12px;
+    font-size:var(--fs-sm);line-height:1.55;color:var(--dim)}
+  .sum-event-kv > span:nth-child(2n){color:var(--fg)}
+  .sum-event > .hint{display:block;margin:0;padding:12px;line-height:1.7}
+
+  .sum-event .ctxv2-pre{max-height:320px;overflow:auto}
+  /* 展开块之间留出间距，避免两块的文字贴在一起；[open] 时正文和标题之间也要有分隔。 */
+  .sum-event .ctxv2-drop{margin:0 10px 10px}
+  .sum-event .ctxv2-drop[open]{padding-bottom:10px}
+  @media(max-width:900px){#sumBgList{grid-template-columns:1fr}}
+.g-dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.game-guide{background:var(--accent-soft);border:1px dashed var(--accent-bd);border-radius:var(--r-md);
+  padding:9px 12px;font-size:var(--fs-sm);color:var(--fg);margin-bottom:10px;line-height:1.6}
+/* 当前局：一块紧凑面板里的 4 格（原来是 4 张卡，白占半屏） */
+.game-cur{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-bottom:10px}
+.game-cur .gc{background:var(--panel);padding:7px 11px;min-width:0}
+.game-cur .gc .k{color:var(--dim);font-size:var(--fs-xs);margin-bottom:2px;font-weight:500}
+.game-cur .gc .v{font-size:var(--fs-base);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-cur .gc .s{color:var(--dim);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 右明细里的表格一律收紧一档：一屏能看完「当前局 + 战绩 + 最近对局」 */
+#page-game table{font-size:var(--fs-sm)}
+#page-game th,#page-game td{padding:var(--sp-2) var(--sp-3)}
+#page-game .table-wrap{margin-bottom:10px}
+#page-game section{margin-bottom:14px}
+/* ---- 一个功能 = 一张卡（卡片之间靠间距分开，不靠底色）----
+   --fc（识别色）由那张卡自己带（js/pages/60-games.js 写 style="--fc:var(--f-bj)"）；卡之间 margin 隔开，
+   标题栏是中性灰底（--panel2，和全站表头同一个面），没有任何功能色填充。 */
+.fcard{background:var(--surface);border:0;border-left:0;
+  border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin:0 0 var(--sp-3);min-width:0;overflow:hidden}
+.fcard-h{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;padding:var(--sp-3) var(--sp-4);
+  border-bottom:1px solid var(--border);background:transparent;font-size:var(--fs-sm)}
+.fcard-h .fdot{width:9px;height:9px;border-radius:50%;background:var(--fc);flex:0 0 auto}
+.fcard-h .fico{font-size:var(--fs-base);line-height:1;flex:0 0 auto}
+.fcard-h .fname{font-weight:700;font-size:var(--fs-sm);color:var(--fg);white-space:nowrap}
+.fcard-h .fnum{color:var(--dim);white-space:nowrap}
+
+ .fcard-h .fnum b{color:var(--fg);font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.fcard-h .fstat{margin-left:auto;font-size:var(--fs-xs);padding:2px 9px;border-radius:var(--r-full);
+  border:0;color:var(--text-2);background:var(--surface-2);white-space:nowrap}
+.fcard-h .fstat.on{color:var(--ok-fg);background:var(--ok-bg);border-color:var(--ok-bd)}
+.fcard-h .fstat.off{border-style:dashed}
+.fcard-h .fstat.warn{color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-bd);font-weight:600}
+.fcard-h .fstat.bad{color:var(--bad-fg);background:var(--bad-bg);border-color:var(--bad-bd);font-weight:600}
+.fcard-b{padding:var(--sp-3) var(--sp-4);min-width:0}
+.fcard-b .fnum2{font-size:var(--fs-sm);color:var(--dim)}
+.fcard-b .fnum2 b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+/* 🔴 识别色让位规则（用户点名的一条）：任何异常态一律语义色（输 / 爆牌 / 关上但有人用 /
+   群整体关着 / 总开关关），识别色在这些态上不许盖住 --bad / --warn。
+   这几条写在识别色那几条之后、选择器也更具体 —— 以后再加功能色也不会把它们顶掉。 */
+.fcard-h .fstat.warn,.fcard-h .fstat.warn b{color:var(--warn-fg)}
+.fcard-h .fstat.bad,.fcard-h .fstat.bad b{color:var(--bad-fg)}
+.fcard-h .fnum.warn b{color:var(--warn-fg)}
+.fcard-h .fnum.bad b{color:var(--bad-fg)}
+.fcard .badge.bad{color:var(--bad-fg);background:var(--bad-bg);border-color:var(--bad-bd)}
+.fcard .badge.warn{color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-bd)}
+.fcard .badge.ok{color:var(--ok-fg);background:var(--ok-bg);border-color:var(--ok-bd)}
+
+.game-subtabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin:0 0 var(--sp-3);
+  border-bottom:1px solid var(--border)}
+.game-subtab{--fc:var(--text-3);display:inline-flex;align-items:center;gap:6px;background:transparent;
+  border:1px solid transparent;border-bottom:2px solid transparent;border-radius:var(--r-md) var(--r-md) 0 0;
+  padding:6px 10px 5px;margin-bottom:-1px;font-size:var(--fs-sm);color:var(--text-2);cursor:pointer;
+  font-weight:500;white-space:nowrap}
+.game-subtab:hover{color:var(--fg);background:var(--row-hover)}
+.game-subtab .gsdot{width:8px;height:8px;border-radius:50%;background:var(--fc);flex:0 0 auto}
+.game-subtab .gsnum{font-size:var(--fs-sm);color:var(--dim);font-variant-numeric:tabular-nums}
+.game-subtab.active{color:var(--brand-text);font-weight:600;border-bottom-color:var(--brand);
+  background:var(--brand-soft)}
+.game-subtab.active .gsnum{color:var(--fg)}
+.game-subtab:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+/* 跨功能的那一块（使用次数）：不上任何识别色 —— 它横跨所有功能（用户点名「不要给它上色」） */
+.game-xuse{border:0;background:var(--surface-2);border-radius:var(--r-lg);
+  padding:var(--sp-3) var(--sp-4);margin:0 0 var(--sp-3);min-width:0}
+/* 塔罗：今天抽到的牌 + 牌库（2026-10-04）—— 只读固定资产展示，不是表情库那套可运营素材。
+   牌面图的占位（.tarot-ph）与真图（.tarot-img）走同一套尺寸，路由就绪前后版面不跳。 */
+/* ⚠️ .tarot-grid 的规则留在 index.html 的内联 <style> 里（tests_game_subtabs.py:191 钉着），
+   这里接着写 .tarot-tile 之后的部分。 */
+.tarot-tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 4px;cursor:pointer;text-align:center;min-width:0}
+.tarot-tile:hover{border-color:var(--accent-bd);background:var(--row-hover)}
+.tarot-tile:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+.tarot-tile .tnum{font-size:var(--fs-sm);color:var(--dim);font-variant-numeric:tabular-nums}
+.tarot-tile .tcn{font-weight:700;font-size:var(--fs-sm);color:var(--fg)}
+.tarot-tile .ten{font-size:var(--fs-sm);color:var(--dim);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%}
+.tarot-ph{display:block;border:1px dashed var(--line-hover);border-radius:var(--r-xs);background:var(--panel)}
+
+td.tc-img{vertical-align:middle;width:44px;text-align:center;padding-left:0;padding-right:0}
+.tarot-ph.t-tile{width:100%;height:34px}
+.tarot-ph.t-thumb{width:30px;height:50px}
+.tarot-ph.t-face{width:132px;height:221px;margin:0 auto}
+.tarot-img{display:block;border-radius:var(--r-xs);border:1px solid var(--line);object-fit:contain;background:var(--panel)}
+.tarot-img.t-tile{width:100%;height:34px}
+.tarot-img.t-thumb{width:30px;height:50px}
+.tarot-img.t-face{width:132px;height:221px;margin:0 auto}
+.tarot-noimg{display:inline-block;font-size:var(--fs-sm);color:var(--dim);border:1px dashed var(--line-hover);
+  border-radius:var(--r-xs);padding:2px 6px}
+.tarot-faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tarot-face{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;min-width:0}
+.tarot-face h4{margin:0 0 8px;font-size:var(--fs-sm);display:flex;align-items:baseline;gap:6px}
+.tarot-face h4 .tfen{font-style:normal;font-weight:400;font-size:var(--fs-sm);color:var(--dim)}
+.tarot-face .tarot-fimg{margin:0 0 8px}
+.tarot-face .kw{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px}
+.tarot-face .kw span{font-size:var(--fs-sm);padding:1px 8px;border-radius:var(--r-full);background:var(--accent-soft);
+  border:1px solid var(--accent-bd);color:var(--fg)}
+.tarot-face .mn{font-size:var(--fs-sm);line-height:1.75;color:var(--fg)}
+@media (max-width:900px){
+  .split{grid-template-columns:minmax(0,1fr);gap:10px}
+  .game-glist{max-height:none}
+  .game-grows{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+  .game-grow{flex:0 0 auto;width:auto;min-width:170px}
+  .game-kpi{gap:10px}
+  .game-subtab{padding:4px 8px 3px;font-size:var(--fs-sm)}
+}
+
+/* ---- 2026-12-06 上下文页：页面级群切换 + 摘要区重排（用户要求）----
+   用户：「上下文里面加个切换群聊的功能 切换后里面的上下文 压缩摘要 等等都会切换到另一个群聊去」。
+   胶囊 = 整页"看哪个群"；摘要区不再一个群一张可编辑卡（改成一行一个群，点了就切）。 */
+.pr-groups{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;
+  padding:0 18px;margin:14px 0 var(--sp-3)}
+.pr-gchips{display:flex;gap:var(--sp-2);flex-wrap:wrap;min-width:0}
+.pr-gchip{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text-2);
+  border-radius:var(--r-full);padding:4px 12px;font-size:var(--fs-sm);cursor:pointer;line-height:1.6;
+  transition:background .12s,border-color .12s,color .12s}
+.pr-gchip:hover{background:var(--surface-2);border-color:var(--accent-line);color:var(--text)}
+.pr-gchip.is-on:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text)}
+.pr-gchip.is-on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text);font-weight:600}
+.sum-edit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
+
+/* ---- 2026-12-06 工具规划「高级设置」配色（用户：「这个工具规划高级设置页面和其他工具规划
+   或者其他页面模型选择的不太一样 它这个背景色全是灰色了 没有区分度 优化一下」）----
+   病根：外层面板 .tool-adv 是 panel2，里面三个分组 .u-panel2 又是 panel2，输入框 .input 还是
+   surface-2 —— 三层同一个灰，边界全糊在一起。现在改成「白卡 > 浅灰分组 > 白底输入框」。 */
+.tool-adv{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:0 14px 14px}
+.tool-adv[open]>summary{border-bottom:1px solid var(--border)}
+.tool-adv .u-panel2{background:var(--panel2);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:12px 14px;margin-top:10px}
+.tool-adv .u-panel2 .u-muted b{color:var(--text)}
+.tool-adv .input,.tool-adv .select{background:var(--surface);border-color:var(--border)}
+.tool-adv .input:hover,.tool-adv .select:hover{border-color:var(--accent-line)}
+.tool-adv .input:focus,.tool-adv .select:focus{border-color:var(--brand);background:var(--surface)}
+.tool-adv .sea-keybox{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 10px;margin-top:8px}

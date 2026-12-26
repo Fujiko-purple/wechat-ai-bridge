@@ -1,0 +1,74 @@
+/* 05-theme.css · 设计令牌（深色）｜2026-12-06 v2
+   ⚠️ 只在这里覆盖变量 —— 组件里不要写 [data-theme] 分支，漏一个就是「白底黑字漏出来」。
+   深色口径（照参照面板）：底色近黑但不是纯黑、卡片只比底亮一档，层次靠很小的亮度差 + 加深阴影；
+   语义色在深底上要**提亮**（不是压暗）。旧变量名全部保留（= 新令牌别名）。 */
+html[data-theme="dark"]{
+  color-scheme:dark;
+
+  --bg:#0c0d11;
+  --surface:#17181e;
+  --surface-2:#1e1f26;
+  --surface-3:#282a33;
+  --border:#2a2c35;
+  --border-strong:#3a3d47;
+  --text:#e9eaee;      /* 近白不刺眼 ≈ 14:1 */
+  --text-2:#a4a6b1;    /*  7.3:1 */
+  --text-3:#8b8e99;    /*  5.2:1 */
+
+  --brand:#5b8dff; --brand-hover:#7ba6ff;
+  --brand-soft:#1a2440; --brand-text:#9db8ff;
+  --info:#35b8d4; --info-soft:#12262c; --info-text:#7dd3e6;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.32);
+  --shadow-md:0 1px 2px rgba(0,0,0,.32),0 6px 18px -8px rgba(0,0,0,.55);
+  --shadow-lg:0 4px 14px -6px rgba(0,0,0,.5),0 18px 44px -14px rgba(0,0,0,.65);
+
+  /* ---- 旧变量名（别名）---- */
+  --panel:var(--surface); --panel2:var(--surface-2); --panel3:var(--surface-3);
+  --line:var(--border); --line-hover:var(--border-strong);
+  --fg:var(--text); --dim:var(--text-2); --dim-light:var(--text-2);
+
+  --accent:var(--brand); --accent-hover:var(--brand-hover); --accent-soft:rgba(91,141,255,.16);
+  --accent2:#4ade80; --accent2-soft:rgba(34,197,94,.16);
+  --warn:#fbbf24; --warn-soft:rgba(245,158,11,.14);
+  --think:#a78bfa; --think-soft:rgba(167,139,250,.14);
+  --bad:#f87171; --bad-soft:rgba(248,113,113,.14);
+  --shadow:var(--shadow-md);
+
+  --header-bg:rgba(23,24,30,.92);
+  --stick-bg:var(--surface);
+  --row-hover:rgba(91,141,255,.14);   /* 深色主题下的条目悬停（同一个语义，不同亮度） */
+  --btn-sec-bg:var(--surface-2);
+  --focus-bg:var(--surface-2);
+  --nav-active-bg:#232840;
+  --chip-bg:#0a0c14; --chip-fg:#ffffff;
+  --mask:rgba(0,0,0,.62);
+  --toast-bg:#2a2d37;
+  --switch-off:#41444f; --switch-knob:#e9eaee;
+  --overlay:rgba(12,13,17,.96);
+  --dot-ring:rgba(74,222,128,.25); --dot-ring-bad:rgba(248,113,113,.25);
+
+  --accent-fg:var(--brand-text); --accent-fg2:var(--brand-hover);
+  --accent-line:var(--brand); --accent-bg:var(--brand-soft); --accent-bd:#34518c;
+  --ok:#4ade80;
+  --ok-fg:#4ade80; --ok-bg:rgba(34,197,94,.16); --ok-bd:rgba(74,222,128,.30);
+  --add-fg:#4ade80; --add-bg:rgba(74,222,128,.14);
+  --warn-fg:#fbbf24; --warn-fg2:#fcd34d;
+  --warn-bg:rgba(245,158,11,.14); --warn-bd:rgba(251,191,36,.32); --warn-line:rgba(251,191,36,.32);
+  --bad-fg:#f1a4a8; --bad-strong:#fca5a5; --bad-solid:#dc2626;   /* 深色下实心红仍用中红：白字够读 */
+  --bad-bg:#2e1a1c; --bad-bd:#6b454a; --danger-line:rgba(241,164,168,.36);
+  --bad-tint:rgba(220,38,38,.12); --bad-tint2:rgba(220,38,38,.16);
+  --del-fg:#f87171; --del-bg:rgba(248,113,113,.16);
+  --think-fg:#c4b5fd; --think-bg:rgba(167,139,250,.16); --think-bd:rgba(196,181,253,.30);
+  --upd-fg:var(--brand-text); --upd-bg:rgba(91,141,255,.16);
+  --neutral-fg:var(--text-2); --neutral-bg:var(--surface-2); --neutral-bd:var(--border);
+
+  --focus-ring:0 0 0 3px rgba(91,141,255,.22);
+
+
+  --btn-primary-bg:#2f62d8;
+  --btn-primary-bg-hover:#3b6fe0;
+  --on-brand:#ffffff;
+
+  scrollbar-color:#3a3d47 transparent;
+}

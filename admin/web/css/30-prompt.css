@@ -1,0 +1,74 @@
+/* split: 30-prompt.css | 原 style.css L588-L751 | 弹窗基座+上下文详情+条目预览 | 逐字搬运，按序加载勿调换 */
+/* 弹窗（照 WorkBuddy 的 modal） */
+
+.modal-mask{display:none;position:fixed;inset:0;background:var(--mask);
+  align-items:center;justify-content:center;padding:20px;z-index:var(--z-modal)}
+
+.modal-mask.ctx-v2{background:rgba(15,23,42,.28)}
+html[data-theme="dark"] .modal-mask.ctx-v2{background:rgba(2,6,23,.42)}
+.modal-mask.show{display:flex}
+
+html.modal-open, body.modal-open{overflow:hidden}
+/* 🔴 task-153：弹窗改成 flex 列 —— 头（标题/坐标/分区导航）与底（关闭）**钉住**，
+   只让中间 .modal-bd 滚。以前整块 .modal 是 overflow:auto，滚到下面头尾都跟着滚走
+   （上下文详情 32 条平铺时最明显：想关它得先滚回顶上）。
+   ⚠️ modal-hd / modal-ft 必须 flex:none，否则列布局会先压扁它们再让正文滚。 */
+/* 2026-12-06 v3：弹窗外壳走组件层令牌（无边框 + 24 圆角 + shadow-lg），不再自带一套内联阴影 */
+.modal{background:var(--surface);border:0;border-radius:var(--r-xl);
+  width:min(620px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:auto;
+  box-shadow:var(--shadow-lg)}
+
+.modal.modal-sm{width:min(460px,100%)}
+.modal.modal-md{width:min(680px,100%)}
+.modal.modal-lg{width:min(900px,100%)}
+.modal.modal-full{width:min(1240px,100%);height:100%;max-height:100%}
+
+.modal-hd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-hd h2{margin:0;font-size:var(--fs-md);font-weight:600;text-transform:none;letter-spacing:0;color:var(--text)}
+.modal-x{width:32px;height:32px;min-height:0;padding:0;border-radius:var(--r-md);background:transparent;
+  border:0;color:var(--text-2);font-size:var(--fs-md);line-height:1;cursor:pointer;box-shadow:none}
+.modal-x:hover{color:var(--text);background:var(--surface-2)}
+.modal-bd{padding:18px 20px;display:flex;flex-direction:column;gap:10px;
+  flex:1 1 auto;min-height:0;overflow:auto}
+.modal-bd label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--dim)}
+.modal-bd label.check{flex-direction:row;align-items:center;gap:8px}
+.modal-bd .row2{display:flex;gap:12px}
+.modal-bd .row2>label{flex:1}
+.modal-ft{flex:none;padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.modal-ft .danger{margin-right:auto}
+
+/* ============================ 上下文详情弹窗（v2 · 2026-12-06 单一实现）============================
+   钉住的头由 js/modals/context/10-v2.js 填（#prModalTitle / #prModalSub / #prModalMeta / #prModalFoot）；
+   正文样式在 css/65-context-v2.css（.ctxv2-*）。
+   ⚠️ 2026-12-06（技术债二期 · 方案 A）：旧渲染器的整套正文样式已删除 ——
+      .pr-nav / .pr-nav-btn / .pr-sec* / .pr-round* / .pr-msg* / .pr-pre / .pr-clamp /
+      .pr-old* / 命中行与「没有命中」提示 / .pr-inj* / .pr-raw* / .pr-budget，以及旧「条目只读预览」
+      弹窗的条目预览样式（那个弹窗已随旧渲染器删除，跳知识库改走 kbOpenDeep）。
+      这里只保留 #prModal 外壳的头那一小块 —— 它跟哪一套渲染都无关。 */
+.pr-modal .modal-hd{padding-bottom:12px}
+.pr-hd-main{min-width:0;flex:1}
+.pr-hd-sub{font-size:var(--fs-sm);color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+.pr-hd-meta{font-size:var(--fs-sm);color:var(--dim-light);margin-top:3px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* 深链 #kb/<id> 落到那一条：**高亮 3.5 秒**（左边框 4px + accent-soft 底）——
+   行内那个现成的【编辑】按钮照旧，绝不自动弹编辑窗（用户要“看清楚了再改”）。
+   ⚠️ 带上 :hover 一起写：行本来就有 :hover 底色，单写基础规则会被它盖掉。
+   ⚠️ 高亮时长常量 PR_HILITE_MS 在 js/modals/10-context.js（js/pages/20-kb.js 在用）。 */
+#kbRows tr.kb-row-hit,#kbRows tr.kb-row-hit:hover{background:var(--accent-soft);
+  box-shadow:inset 4px 0 0 0 var(--accent)}
+
+
+.prompt-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:var(--sp-3) var(--sp-4) var(--sp-2);margin:0 0 var(--sp-3)}
+.prompt-box + .tool-adv,.prompt-box + .u-panel2{margin-top:0}
+.prompt-box > .pb-hint{font-size:var(--fs-sm);color:var(--text-2);margin:0 0 var(--sp-2)}
+.prompt-box > textarea{display:block;width:100%;background:transparent;border:0;border-radius:0;
+  padding:0;box-shadow:none;resize:vertical;font:inherit;font-size:var(--fs-sm);line-height:1.75;
+  color:var(--text);white-space:pre-wrap}
+.prompt-box > textarea:focus-visible{outline:2px solid var(--accent-line);outline-offset:4px;
+  border-radius:var(--r-xs)}
+.prompt-box > .pb-ft{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;
+  margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--border)}
+.prompt-box > .pb-ft > .pb-meta{margin:0;font-size:var(--fs-sm);color:var(--text-2)}
+.prompt-box > .pb-ft > .pb-actions{display:flex;align-items:center;gap:var(--sp-2);margin-left:auto}

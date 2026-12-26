@@ -1,0 +1,15 @@
+
+
+/* ---- ① 主卡：现在最该看的 ---- */
+/* 2026-12-06 v2：主卡不再画 3px 竖条 —— 参照面板靠「更实的阴影 + 更大的数字」表达主次。 */
+.card--primary{background:var(--surface);border:0;border-radius:var(--r-lg);
+  box-shadow:var(--shadow-md);padding:var(--sp-4) var(--sp-5)}
+.card--primary > .k{color:var(--text-2);font-size:var(--fs-xs);
+  font-weight:500;letter-spacing:0;margin-bottom:var(--sp-2)}
+.card--primary > .v{font-size:var(--fs-xl);font-weight:600;
+  color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.2}
+.card--primary > .card-s,.card--primary > .s{color:var(--text-2);font-size:var(--fs-xs);margin-top:var(--sp-2)}
+/* 语义变体：这条色条说明「这件事是什么性质」，不是装饰 */
+.card--primary.is-ok > .v{color:var(--ok-fg)}
+.card--primary.is-warn > .v{color:var(--warn-fg)}
+.card--primary.is-bad > .v{color:var(--bad-fg)}

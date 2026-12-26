@@ -1,0 +1,152 @@
+/* split: 90-pages-polish.css | 原 style.css L1252-L1331 | 页面排版/人设/工具注册/启动遮罩/联网供应商 | 逐字搬运，按序加载勿调换 */
+
+
+/* 2026-12-06 v3（审计 L19 / L21）：页头的「吸顶 / 底色 / 分隔线 / 内边距」**只有一处**——
+   10-layout.css 的 `.page > .page-head`。这里以前还叠了三份：
+     · `.page .page-head{background…border…border-radius…}`（和 10-layout 重复）
+     · 两条 `.page .page-head.stick-head{…}`（为了压过 55 的 .stick-head，现在不需要了）
+     · `.page .page-head{padding:0 0 12px}`（审计 L05：把 10-layout 的 padding-top 清零，
+       标题紧贴顶栏分隔线 —— 这条是死代码，已删）
+   ⭐ 现在页头只有一个来源；要改页头只改 10-layout。 */
+
+
+.page > .page-head + *{margin-top:0}
+.page > .hint{margin-top:0}
+.page .cards .hint{margin-top:10px}
+
+
+#personaSplit [data-pcard] .page-head{background:none;border:none;box-shadow:none;
+  padding:0;margin:0 0 12px}
+#personaSplit [data-pcard] h2{font-size:var(--fs-md);margin:0 0 6px}
+#personaSplit [data-pcard] .sub{line-height:1.65;margin-bottom:4px}
+#personaSplit [data-pcard] textarea.editor{margin-top:14px}
+/* 2026-12-07：卡面就是编辑面 —— 卡里的 textarea 不再自己套一层「圆角描边盒子」，
+   否则是圆角套圆角，正文还会比卡头多缩进 16px。去掉描边/圆角/内边距，让它成为卡片正文区；
+   ⚠️ 焦点环必须留（键盘用户要看得见自己在哪）。 */
+#personaDetail [data-pcard] textarea.editor{border:0;border-radius:0;background:transparent;
+  padding:0;box-shadow:none;resize:vertical}
+#personaDetail [data-pcard] textarea.editor:focus-visible{outline:2px solid var(--accent-line);
+  outline-offset:4px;border-radius:var(--r-xs)}
+
+#personaDetail [data-pcard="who"]{display:flex;flex-direction:column;min-height:0;height:100%}
+#personaDetail [data-pcard="who"] > .prompt-box{flex:1 1 auto;min-height:0;display:flex;
+  flex-direction:column;margin-bottom:0}
+#personaDetail [data-pcard="who"] > .prompt-box > textarea{flex:1 1 auto;min-height:160px;height:auto}
+
+
+#page-persona.active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+
+#page-persona > .page-head{flex:none}
+#personaSplit{flex:1 1 auto;min-height:0;height:0;margin-top:0;align-items:stretch}
+#personaMenu{height:100%;max-height:none;overflow:auto;overscroll-behavior:contain}
+/* 右栏容器是 #personaDetail（里面才是 8 个 [data-pcard]，同一时刻只显示一个）——
+   要给**容器**做滚动，别给 [data-pcard] 做（它撑不满高度，滚不起来）。 */
+
+#personaSplit > #personaDetail{height:100%;overflow:auto;overscroll-behavior:contain;
+  min-width:0}
+/* ↑ 卡面（白底 / 16px 圆角 / 16px 内边距）由组件 .split-card 给（css/10-layout.css），
+   这里只留「高度 + 滚动」。卡面归属只许一个来源，别在页面里再写一遍背景和圆角。 */
+/* 窄屏（≤900px）：分栏退化成单列文档流（组件规则在 10-layout 的 @media(≤900) 里：
+   .split-side/.split-main 改 height:auto + overflow:visible）。这里把两条 **ID 级**覆盖也收回 ——
+   #personaMenu / #personaDetail 的 ID 规则（1,0,0）会压过组件规则（0,1,0）；
+   而且 index.html 的内联 <style> 里有 #personaMenu{max-height:calc(100vh - 130px)}（同特异性、更靠后），
+   所以这里用 #page-persona #personaMenu（2,0,0）确保赢（不改 HTML）。 */
+@media (max-width:900px){
+  #page-persona #personaMenu{height:auto;max-height:none;overflow:visible}
+  #page-persona #personaSplit > #personaDetail{height:auto;overflow:visible}
+}
+/* 两栏工作区要占满一屏，就没有页脚的位置了 —— 否则 main 还会被页脚顶出 49px 的滚动，
+   用户滚一下两栏还是会一起动。页脚在这里也确实是噪音。
+   ⭐ 2026-12-06（审计 L20）：原来靠相邻兄弟选择器 `#page-persona.active ~ footer`，
+   footer 一挪位置规则就静默失效。switchTab() 已经给 body 写了 data-tab（js/core/30-tab.js），
+   改用状态属性 —— 与 DOM 结构解耦。 */
+body[data-current-tab="persona"] footer{display:none}
+/* 右栏里那张卡的「标题 + 保存」行：在**滚动容器内部**吸顶，且必须实底 ——
+   否则长文编辑器往下滚，保存按钮就滚没了；透明底又会把正文叠在自己下面。 */
+#personaDetail [data-pcard] > .page-head{position:sticky;
+  top:calc(-1 * var(--sp-4));z-index:var(--z-raised);
+  margin:calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-3);
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  border-radius:var(--r-lg) var(--r-lg) 0 0}
+.page .page-head .sub{line-height:1.65}
+
+
+/* ------------------------------------------------------------------ 阶段 6：公共工具与能力
+   设置页里的工具注册表卡片（公共区）。样式只做「读得清」：名称 + 作用域 + 接线状态 + 说明。
+   颜色全部走主题变量，深浅两套自动生效。 */
+.toolreg-sub{font-size:var(--fs-sm);color:var(--dim);font-weight:600;margin:14px 0 8px}
+.toolreg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.toolreg-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.toolreg-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolreg-hd b{font-size:var(--fs-sm);letter-spacing:.2px}
+.toolreg-tag{font-size:var(--fs-sm);line-height:1;padding:3px 7px;border-radius:var(--r-full);
+  border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.toolreg-tag.pub{color:var(--accent-fg);border-color:var(--accent-line);background:var(--accent-soft)}
+.toolreg-tag.acct{color:var(--warn-fg);border-color:var(--warn-bd);background:var(--warn-bg)}
+.toolreg-desc{font-size:var(--fs-sm);line-height:1.6;margin-top:7px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.toolreg-meta{font-size:var(--fs-sm);color:var(--dim);line-height:1.6;margin-top:8px}
+/* 2026-10-30（方案 A）：模型工具（LLM tools）独立一区 —— 颜色/边框都要和公共/账号分组区分开 */
+.toolreg-tag.llm{color:var(--think);border-color:var(--think);background:var(--think-soft)}
+.toolreg-grid-llm .toolreg-card{border-left:3px solid var(--think)}
+.toolreg-card-llm .toolreg-desc{-webkit-line-clamp:4}
+
+/* ------------------------------------------------------------------ 启动器：后端未运行遮罩（2026-10-18）
+   launcher 常驻 8789：bot 停了页面还能打开，这个遮罩给「启动机器人」入口。
+   颜色全走主题变量（深浅两套自动生效）；遮罩不承载状态，状态只读 /api/launcher/status。 */
+body.bd-open{overflow:hidden}
+.bd-mask{position:fixed;inset:0;z-index:var(--z-block);background:var(--mask);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  backdrop-filter:blur(2px)}
+/* ⚠️ 作者写的 display:flex 会盖掉 UA 的 [hidden]{display:none}，必须显式还原 */
+.bd-mask[hidden]{display:none}
+.bd-card{width:min(540px,100%);background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-lg);box-shadow:var(--shadow-md);padding:26px 28px;text-align:center;
+  animation:bd-in .16s ease-out}
+@keyframes bd-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bd-ico{font-size:var(--fs-xl);line-height:1;margin-bottom:6px}
+.bd-card h2{font-size:var(--fs-lg);margin:0 0 8px;color:var(--fg)}
+.bd-msg{color:var(--dim);font-size:var(--fs-sm);line-height:1.7;margin:0 0 12px}
+.bd-state{font-size:var(--fs-sm);color:var(--dim);background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:7px 10px;margin:0 0 16px;font-variant-numeric:tabular-nums;
+  word-break:break-all;min-height:1em}
+.bd-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bd-actions button{padding:9px 22px;font-size:var(--fs-sm);font-weight:600}
+.bd-hint{font-size:var(--fs-sm);color:var(--dim-light);line-height:1.65;margin:14px 0 0}
+@media (max-width:560px){.bd-card{padding:20px 16px}.bd-actions button{flex:1 1 100%}}
+
+/* ------------------------------------------------------------------ 联网搜索：供应商链（2026-10-18）
+   位置：「人设 -> 联网工具说明」卡。第 1/2/3 家 + 「+ 加一家」，顺序即优先级；
+   某家失败自动换下一家，「模型链」项用下面第 1/2/3 家模型兜底。 */
+.sea-chain-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sea-keybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.sea-keybox + .sea-keybox{border-top:1px dashed var(--line)}
+.sea-keybox.is-on b{color:var(--ok,#2E7D32)}
+/* 兼容老样式：模型链面板置灰（当前链里没有 model 项时由 JS 加 .sea-muted，数据保留不清空）。 */
+#seaModelPanel.sea-muted #seaProv,
+#seaModelPanel.sea-muted #seaModel,
+#seaModelPanel.sea-muted #seaTmo,
+#seaModelPanel.sea-muted #seaChainRows{opacity:.45}
+/* ------------------------------------------------------------------ 内嵌小滚动盒（审计 L12）
+   三处历史手写的 max-height 统一走同一套口径：
+     · .sum-text                      340px（群聊摘要正文）
+     · .msg .body .msg-raw pre        180px（最近消息「查看原文」）
+     · .sum-event .ctxv2-pre          320px（群聊摘要里的压缩事件）
+   以前只有 max-height + overflow:auto，没有 overscroll-behavior（滚到底会把外层一起带走）、
+   也没有 scroll-margin-top（点锚点跳过来会被吸顶页头盖住）。
+   ⭐ 现在共用 .clip-box 的口径（24-utilities.css），高度仍由各自的 --clip-h 传入。
+   ⚠️ 注意：.sum-event .ctxv2-pre 的 max-height 是写在 index.html 的内联 <style> 里，
+      那条是 (0,2,0)；这里用 #sumEventBox / #sumBgEvent（1,1,0）压过它 —— 不用改 HTML。
+   ⚠️ .msg .body .msg-raw pre 的规则在 25-pages-data.css，这里是更靠后的同选择器，赢。 */
+.sum-text,
+.msg .body .msg-raw pre,
+#sumEventBox .ctxv2-pre,
+#sumBgEvent .ctxv2-pre{
+  max-height:var(--clip-h,320px);overflow:auto;overscroll-behavior:contain;
+  scroll-margin-top:var(--sticky-h,96px)}
+.sum-text{--clip-h:340px}
+.msg .body .msg-raw pre{--clip-h:180px}
+#sumEventBox .ctxv2-pre,
+#sumBgEvent .ctxv2-pre{--clip-h:320px}

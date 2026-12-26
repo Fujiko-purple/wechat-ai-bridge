@@ -1,0 +1,86 @@
+/* split: 35-shared.css | 原 style.css L752-L784 | 提示条/通知/页脚/链接/基础响应式 | 逐字搬运，按序加载勿调换 */
+/* 通知栈（右下角；#toast 是容器，每条一个 .toast-item）
+   ⚠️ 保留 .toast 这个类名与 #toast 这个 id —— 测试和旧代码都引用它们。 */
+/* ⭐ 2026-12-06（审计 L07 / L17）：toast 与「回顶部」以前都在右下角 20/24px 处重叠。
+   现在两个浮件共用 --float-right / --float-bottom 一组锚点，
+   toast 的底边再抬高 48px（= 回顶部按钮的高度 + 间隙）—— 两者永远不叠。
+   z 走 --z-toast（400）：刻意在所有弹窗之上（切号结果 / 报错必须马上看见）。 */
+.toast{position:fixed;right:var(--float-right);bottom:calc(var(--float-bottom) + 48px);z-index:var(--z-toast);
+  display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-2);
+  max-width:min(400px,calc(100vw - 32px));pointer-events:none}
+.toast-item{pointer-events:auto;display:flex;align-items:flex-start;gap:var(--sp-2);
+  min-width:220px;max-width:100%;padding:10px var(--sp-3) 10px var(--sp-4);
+  background:var(--surface);color:var(--text);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg);border-left:3px solid var(--brand);
+  font-size:var(--fs-sm);line-height:1.5;animation:toastIn .16s ease}
+.toast-item.is-ok{border-left-color:var(--ok)}
+.toast-item.is-warn{border-left-color:var(--warn)}
+.toast-item.is-bad{border-left-color:var(--bad)}
+.toast-item.is-out{opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}
+.toast-item .ti-ico{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--brand)}
+.toast-item.is-ok .ti-ico{background:var(--ok)}
+.toast-item.is-warn .ti-ico{background:var(--warn)}
+.toast-item.is-bad .ti-ico{background:var(--bad)}
+.toast-item .ti-txt{flex:1;min-width:0;word-break:break-word}
+.toast-item .ti-x{flex:none;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--text-3);font-size:var(--fs-base);line-height:1;box-shadow:none}
+.toast-item .ti-x:hover{background:var(--surface-2);color:var(--text)}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 按钮忙碌态（busy() 用）：转圈 + 保持宽度不跳 */
+.spinner{width:13px;height:13px;flex:none;border-radius:50%;
+  border:2px solid currentColor;border-right-color:transparent;
+  animation:spin .7s linear infinite;opacity:.9}
+@keyframes spin{to{transform:rotate(360deg)}}
+button.is-busy{cursor:progress}
+/* 阶段 5：切号结果条（顶部，无 reload）。成功绿 / 失败红；带 role=status，读屏可播报。 */
+.acct-notice{position:fixed;top:12px;left:50%;transform:translate(-50%,-14px);z-index:var(--z-toast);
+  max-width:min(780px,92vw);padding:8px 16px;border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--panel);color:var(--fg);font-size:var(--fs-sm);font-weight:600;line-height:1.5;
+  box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:.18s}
+.acct-notice.show{opacity:1;transform:translate(-50%,0)}
+.acct-notice.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+.acct-notice.bad{background:var(--bad-bg);border-color:var(--bad-bd);color:var(--bad-fg)}
+/* main 是 flex 列后外边距不再折叠：上一块 margin-bottom（16/20）+ 这里要给的总间距
+   以前折叠后是 28px；取 --sp-3(12) 与上一块的 16 相加 ≈ 28，视觉不变。 */
+footer{color:var(--dim);font-size:var(--fs-sm);text-align:center;margin-top:var(--sp-3)}
+a{color:var(--accent-fg);text-decoration:none}
+a:hover{text-decoration:underline}
+
+@media (max-width: 860px){
+  /* 顶栏：纵向 padding 归 0 —— 高度由 --topbar-h 固定，标题不折行（见 10-layout 的 h1）。
+     原来 padding:12px 16px 让 56px 的 min-height 实际变成 75px，吸顶头/左栏全对不上。 */
+  header{padding:0 16px}
+  /* 状态元信息在窄屏最占宽、且不是操作入口 —— 收掉（标题因此能占满一行）。 */
+  .meta{display:none}
+
+  main{--main-pad-top:0px;padding:var(--main-pad-top) 12px 60px}
+  section{padding:14px 14px;border-radius:var(--r-md)}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .card{padding:10px 12px}
+  .card .v{font-size:var(--fs-lg)}
+  .main-nav-btn{padding:5px 10px;font-size:var(--fs-xs)}
+  .msg .who{width:74px}
+  .msg .when{width:96px}
+  .msg .ctxcell{margin-top:2px}             /* task-116：窄屏也要容得下「看上下文」 */
+  .msg .ctxcell .msg-ctx{padding:2px 6px;font-size:var(--fs-sm)}
+}
+
+
+.sk{display:block;height:12px;border-radius:var(--r-xs);
+  background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-3) 37%,var(--surface-2) 63%);
+  background-size:400% 100%;animation:sk 1.4s ease infinite}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.sk-line{height:12px}
+.sk-title{height:16px}
+.sk-chart{height:180px;border-radius:var(--r-lg)}
+/* grid-column 只在 .grid-cards 里生效（flex 容器会忽略它）—— 让整条骨架铺满一行 */
+.sk-stack{display:flex;flex-direction:column;gap:10px;padding:6px 0;grid-column:1/-1}
+.sk-w-40{width:40%}
+.sk-w-60{width:60%}
+.sk-w-80{width:80%}
+/* 减少动态效果：25-pages-data.css 的全局规则（animation-duration:.01ms !important）
+   已经压住了；这里再显式兜一条，免得以后动全局规则时骨架又开始闪。 */
+@media (prefers-reduced-motion: reduce){
+  .sk{animation:none;background-position:0 50%}
+}
