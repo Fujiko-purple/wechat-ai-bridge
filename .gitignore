@@ -1,0 +1,13 @@
+*
+!/.gitignore
+!/README.md
+!/SECURITY.md
+!/bridge/
+!/bridge/*.py
+!/tests/
+!/tests/test_*.py
+!/personas/
+!/personas/example.txt
+**/__pycache__/
+**/*.local.py
+!/LICENSE
